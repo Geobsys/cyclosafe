@@ -84,10 +84,6 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est fait automatiquement avec le script **setup.sh**).
 
-> **dtoverlay=disable-bt** : désactive le bluetooth
-
-> **enable_uart=1** : active l'uart
-
 > **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe
 
 
