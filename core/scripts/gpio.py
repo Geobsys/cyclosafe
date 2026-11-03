@@ -18,14 +18,14 @@ import psutil
 from battery_monitor import INA219
 from gpiozero import Button, PWMLED
 
-BTN_RST_GPIO = 16
+BTN_RST_GPIO = 20
 LED_BATTERY_GPIO = 9
 LED_BUZY_GPIO= 7
 LED_SD_CARD_GPIO = 10
 
 LED_BRIGHTNESS = float(os.getenv("LED_BRIGHTNESS", "1.0"))
 
-button = Button(BTN_RST_GPIO, pull_up=True, bounce_time=0.1)
+button = Button(BTN_RST_GPIO, pull_up=None, active_state=False, bounce_time=0.1)
 
 class BatteryException(Exception):
 	pass

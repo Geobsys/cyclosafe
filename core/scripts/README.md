@@ -15,7 +15,7 @@ Script ayant plusieurs fonctions :
 
 ### Valeurs par défaut (paramètrables dans gpio.py)
 
-- **BTN_RST_GPIO=16** : gpio pin auquel est connecté le bouton d'arrêt.
+- **BTN_RST_GPIO=20** : gpio pin auquel est connecté le bouton d'arrêt.
 - **LED_BATTERY_GPIO=9** : gpio pin de la led batterie faible
 - **LED_BUZY_GPIO=7** : gpio pin de la led d'état
 - **LED_SD_CARD_GPIO=10** : gpio pin de la led stockage plein
