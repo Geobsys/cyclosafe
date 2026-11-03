@@ -48,7 +48,7 @@ Au premier démarrage de la carte sur un raspberry, la taille de la partition se
 > 
 > Sinon veillez à flasher une distribution **64 bits de Raspberry OS** (il est recommandé d'utiliser la version **lite** sans interface graphique).
 >
-> Il est recommandé de nommer l'utilisateur par défaut `cycliste`, par cohérence avec les exemples donnés dans la documentation.
+> Il est recommandé de nommer l'utilisateur par défaut `cyclosafe`, par cohérence avec les exemples donnés dans la documentation.
 
 ~~~
 git clone https://github.com/Anvently/Cyclosafe-firmware ~/cyclosafe
@@ -157,7 +157,7 @@ scp -r ./core cyclist@192.168.2.2:/home/user/cyclosafe/core
 Connectez-vous ensuite en ssh :
 
 ~~~
-ssh cycliste@192.168.2.2
+ssh cyclosafe@192.168.2.2
 ~~~
 
 Vous avez désormais accès au raspberry.
