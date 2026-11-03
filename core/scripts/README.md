@@ -10,7 +10,7 @@ Script ayant plusieurs fonctions :
 
 - monitoring du bouton d'extinction : Retourne 255 (-1) lors de l'appui du bouton
 - contrôle des leds : clignotement des led
-- monitoring de la batterie : mesure la tension toutes les 10s. Retourne 254 (-2) si la tension est inférieure à la tension minimale.
+- monitoring de la batterie : mesure la tension et l'état de charge toutes les 10s. Retourne 254 (-2) si la tension est inférieure à la tension minimale.
 - monitoring de l'espace de stockage restant : un espace insuffisant déclenche le voyant de stockage plein mais ne provoque pas l'arrêt de raspberry
 
 ### Valeurs par défaut (paramètrables dans gpio.py)
@@ -44,15 +44,17 @@ Service ayant plusieurs fonctions :
 
 > **CYCLOSAFE_LOGS** : définit le répertoire où on_off.log est enregistré
 
+## bq34z100.py
+
+Implémente un driver python minimal de la jauge de batterie **TI BQ34Z100-G1** (I2C, adresse `0x55`) permettant de lire la tension du pack, le courant instantané/moyen, l'état de charge (SOC), la capacité restante et la température. Utilisé par **gpio.py** :
+- la tension du pack sert à déclencher l'arrêt du raspberry (seuil `NBR_CELLS * MIN_VOLTAGE`)
+- l'état de charge calculé par la jauge est comparé à `LOW_BATTERY_PERCENT` pour signaler une batterie faible
+
+> La tension et le SOC renvoyés ne sont fiables que si la jauge a été configurée (chimie, capacité, nombre de cellules) et calibrée (Voltage Divider, courant) au préalable via les outils TI (bqStudio).
+
 ## battery_monitor.py
 
-Implémente un driver python de la puce INA219 permettant de prendre des mesures de la tension de batterie et de consommation instantanée. Utilisé par **gpio.py**.
-
-Basé sur : https://github.com/DFRobotdl/INA219-Python
-Modifs:
-- ajout d'une fonction get_battery_pourcent
-
-Peut-être lancé seul pour afficher différentes informations sur la batterie et sur la puissance instantanée : ***python3 ./battery_monitor.py***
+Utilitaire affichant en continu les mesures de la jauge (tension, courant, puissance, état de charge, capacité, température) à l'aide de **bq34z100.py** : ***python3 ./battery_monitor.py***
 
 ## gps_time.sh
 

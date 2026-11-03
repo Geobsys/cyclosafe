@@ -84,6 +84,8 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est fait automatiquement avec le script **setup.sh**).
 
+> **dtparam=i2c_arm=on** : active le bus I2C utilisé par la jauge de batterie
+
 > **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe
 
 

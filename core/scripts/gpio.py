@@ -13,9 +13,8 @@
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
 import os, time, sys, signal
-import battery_monitor
 import psutil
-from battery_monitor import INA219
+from bq34z100 import BQ34Z100
 from gpiozero import Button, PWMLED
 
 BTN_RST_GPIO = 20
@@ -42,7 +41,6 @@ BUS_CHARGE_VOLTAGE = NBR_CELLS * CHARGE_VOLTAGE
 BATTERY_VOLTAGE_TRESHOLD = BUS_CHARGE_VOLTAGE - (NBR_CELLS * VOLTAGE_RANGE)
 
 LOW_BATTERY_PERCENT = float(os.getenv("LOW_BATTERY_PERCENT", "0.2"))
-LOW_BATTERY_TRESHOLD = BATTERY_VOLTAGE_TRESHOLD + (LOW_BATTERY_PERCENT * NBR_CELLS * VOLTAGE_RANGE)
 
 LOW_STORAGE_TRESHOLD = int(os.getenv("LOW_STORAGE_TRESHOLD", "512"))
 
@@ -61,7 +59,7 @@ class GPIOController():
 		self.pos = 0
 		self.enable = True
 
-		self.ina219 = INA219(1, addr=0x42)
+		self.gauge = BQ34Z100(1)
 
 	def turn_on(self, gpio):
 		led = self._get_led(gpio)
@@ -91,15 +89,16 @@ class GPIOController():
 			self.turn_on(gpio)
 
 	def check_battery_state(self):
-		if not self.ina219:
+		if not self.gauge:
 			return
 		try:
-			bus_voltage = self.ina219.get_bus_voltage_V()
+			voltage = self.gauge.get_voltage_V()
+			state_of_charge = self.gauge.get_state_of_charge()
 		except:
 			return
-		if bus_voltage < BATTERY_VOLTAGE_TRESHOLD:
+		if voltage < BATTERY_VOLTAGE_TRESHOLD:
 			raise BatteryException()
-		elif bus_voltage < LOW_BATTERY_TRESHOLD:
+		elif state_of_charge < LOW_BATTERY_PERCENT * 100:
 			self.turn_on(LED_BATTERY_GPIO)
 
 	def cleanup(self):
