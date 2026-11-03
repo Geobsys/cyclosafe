@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Tue Nov 03 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -19,7 +19,7 @@ function color() {
 
   local -r colorName="$1"
   local -r message="$2"
-  
+
   local colorCode="0;37"
   case "${colorName,,}" in
     black          ) colorCode='0;30' ;;
@@ -41,25 +41,24 @@ function color() {
     gray           ) colorCode='0;90' ;;
     *              ) colorCode='0;37' ;;
   esac
- 
+
   echo -e "\e[${colorCode}m${message}\e[0m"
 }
 
 function info() {
-  echo $(color green '[INFO]') $1
+  echo "$(color green '[INFO]')" "$1"
 }
 
 function error() {
-  echo $(color red '[ERROR]') $1
+  echo "$(color red '[ERROR]')" "$1" >&2
 }
 
 function warning() {
-  echo $(color yellow '[WARNING]') $1
+  echo "$(color yellow '[WARNING]')" "$1"
 }
 
-parent_path=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
-cd "$parent_path"
-
+parent_path=$( cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P )
+cd "$parent_path" || exit 1
 
 if [ "$EUID" -eq 0 ]; then
   error "This script must be run as normal user."
@@ -69,8 +68,7 @@ fi
 info "Please log in"
 sudo -v || exit 1
 
-uname -a | grep rpi > /dev/null
-if [ $? -eq 1 ]; then
+if ! uname -a | grep -q rpi; then
   error "This device does not appear to be a raspberry pi"
   exit 1
 fi
@@ -79,19 +77,19 @@ if [ -n "$SUDO_USER" ]; then
   USERNAME="$SUDO_USER"
 fi
 
-HOME=$(eval echo ~$USERNAME)
+HOME=$(eval echo "~$USERNAME")
 source .env
 
-mkdir -p $CYCLOSAFE_RECORD
-mkdir -p $CYCLOSAFE_LOGS
+mkdir -p "$CYCLOSAFE_RECORD"
+mkdir -p "$CYCLOSAFE_LOGS"
 
-if [ $(cat /boot/firmware/cmdline.txt | grep -c ipv6.disable=1) -eq 0 ]; then
-  info "Updating boot config files".
+if ! grep -q "ipv6.disable=1" /boot/firmware/cmdline.txt; then
+  info "Updating boot config files."
   sudo cp /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.backup
   sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
   sudo tee -a /boot/firmware/cmdline.txt < ./cmdline.txt > /dev/null
   sudo tee -a /boot/firmware/config.txt < ./config.txt > /dev/null
-  info "--- Boot config was back up and updated. You must reboot the raspberry pi before making any further installation." 
+  info "--- Boot config was backed up and updated. You must reboot the raspberry pi before making any further installation."
   exit 0
 fi
 
@@ -108,42 +106,34 @@ info "Sourcing ROS2"
 
 source /opt/ros/jazzy/setup.bash
 
-cd $CYCLOSAFE_WORKSPACE
+cd "$CYCLOSAFE_WORKSPACE" || exit 1
 
 info "Installing dependencies"
 
-rosdep install -ry --from-path src
-
-if [ $? -ne 0 ]; then
+if ! rosdep install -ry --from-path src; then
   warning "Some ROS package dependency failed to install"
 fi
 
 info "Installing OLED screen driver"
 
-sudo pip install --break-system-packages luma.oled
-
-if [ $? -ne 0 ]; then
+if ! sudo pip install --break-system-packages luma.oled; then
   warning "Failed to install luma.oled, the OLED screen will not work"
 fi
 
 info "Installing GPS time synchronisation dependencies"
 
-sudo apt-get install -y gpsd gpsd-clients pps-tools chrony python3-gps
-
-if [ $? -ne 0 ]; then
+if ! sudo apt-get install -y gpsd gpsd-clients pps-tools chrony python3-gps; then
   warning "Failed to install gpsd/chrony, GPS node and time synchronisation will not work"
 fi
 
 info "Building ROS packages"
-colcon build --symlink-install --parallel-workers=2
 
-if [ $? -ne 0 ]; then
+if ! colcon build --symlink-install --parallel-workers=2; then
   warning "Build errors detected. Check build output for any fatal error."
   warning "You can use cy_core_build (after sourcing cyclosafe_environment) to retry the build."
 fi
 
-cd $parent_path
-echo $parent_path
+cd "$parent_path" || exit 1
 
 systemctl status cyclosafed.service > /dev/null
 if [ $? -eq 4 ]; then
@@ -153,5 +143,5 @@ fi
 
 info "Installation is done. Make sure no error or warning show up in the logs."
 info "You can source cyclosafe environment using : source $CYCLOSAFE_WORKSPACE/setup/.bashrc"
-info "You can enable environment at startup using : \$(cat $CYCLOSAFE_WORKSPACE/setup/.bashrc) >> ~/.bashrc"
+info "You can enable environment at startup using : echo 'source $CYCLOSAFE_WORKSPACE/setup/.bashrc' >> ~/.bashrc"
 info "To start cyclosafe recordings you can use: sudo systemctl start cyclosafed.service"
