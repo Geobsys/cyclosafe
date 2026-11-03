@@ -110,8 +110,39 @@ cd "$CYCLOSAFE_WORKSPACE" || exit 1
 
 info "Installing dependencies"
 
-if ! rosdep install -ry --from-path src; then
+# On Trixie, rosdep can't map ROS keys (std_msgs, sensor_msgs, ...) to ros-jazzy-*
+# and falls back to Debian's ROS 1 packages (libstd-msgs-dev, ...), which then
+# shadow the ROS 2 ones and break the build. So: every key that exists as a
+# ros-jazzy-* package is installed from apt directly and skipped in rosdep.
+ros_pkgs=()
+skip_keys=()
+while read -r key; do
+  [ -z "$key" ] && continue
+  candidate="ros-jazzy-${key//_/-}"
+  if apt-cache show "$candidate" > /dev/null 2>&1; then
+    ros_pkgs+=("$candidate")
+    skip_keys+=("$key")
+  fi
+done < <(rosdep keys --ignore-src --from-paths src 2>/dev/null | sort -u)
+
+if [ ${#ros_pkgs[@]} -ne 0 ]; then
+  if ! sudo apt-get install -y "${ros_pkgs[@]}"; then
+    warning "Some ros-jazzy-* dependency failed to install"
+  fi
+fi
+
+if ! rosdep install -ry --ignore-src --from-paths src --skip-keys "${skip_keys[*]}"; then
   warning "Some ROS package dependency failed to install"
+fi
+
+# Debian ROS 1 packages shadow ROS 2 message packages in CMake: refuse to build with them
+ros1_pkgs=$(dpkg-query -W -f '${db:Status-Abbrev} ${Package}\n' \
+  libstd-msgs-dev libsensor-msgs-dev libgeometry-msgs-dev libroscpp-core-dev 2>/dev/null \
+  | awk '$1 == "ii" {print $2}')
+if [ -n "$ros1_pkgs" ]; then
+  error "Debian ROS 1 packages are installed and will break the ROS 2 build: $(echo $ros1_pkgs)"
+  error "Remove them with: sudo apt remove $(echo $ros1_pkgs)"
+  exit 1
 fi
 
 info "Installing OLED screen driver"
