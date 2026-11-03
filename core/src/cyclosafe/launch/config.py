@@ -29,7 +29,7 @@ sensors_list = [
 		topic="images/compressed",
 		color=None,
 		parameters=[{'queue_size': 0,
-            'resolution': [1440, 1080],
+            'resolution': [2028, 1520],
             'interval': 0.5,
             'compression': 60,
             'preview': False,
