@@ -61,20 +61,6 @@ Implémente un driver python minimal de la jauge de batterie **TI BQ34Z100-G1** 
 
 Utilitaire affichant en continu les mesures de la jauge (tension, courant, puissance, état de charge, capacité, température) à l'aide de **bq34z100.py** : ***python3 ./battery_monitor.py***
 
-## gps_time.sh
-
-Script lancé au démarrage par [**gps_time.service**](../setup/systemd/README#gps_timeservice).
-
-Mets à jour l'heure et la date du système à partir des frames NMEA envoyées par un GPS connecté en serial.
-
-Si le GPS n'a pas de pile ou si celle-ci est défectueuse, l'heure envoyée par le GPS ne sera pas correcte tant qu'il n'aura pas pu fixer la position. Pour pallier à cela, une date est considérée comme "valide" si elle est comprise entre le **17/07/2025** et le **17/07/2055**.
-
-### Variables d'environnement liées
-
-> **CYCLOSAFE_LOGS** : le script log ses tentatives dans ***$CYCLOSAFE_LOGS/gps_time_sync.log***
-
-> **GPS_SERIAL_PORT** : port serial auquel est connecté le GPS.
-
 ## launch_wrapper.sh
 
 Script lancé au démarrage par [**cyclosafed.service**](../setup/systemd/README#cyclosafedservice).
