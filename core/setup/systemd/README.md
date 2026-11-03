@@ -52,7 +52,7 @@ Service démarrant le script [**gpio.sh**](../../scripts/README#gpiosh).
 Il est crucial que ce service démarre correctement car le script est responsable :
 
 - du monitoring du bouton d'extinction
-- du contrôle des leds
+- de l'affichage sur l'écran OLED
 - du monitoring de la tension de la batterie
 - du monitoring de l'espace restant sur la carte SD
 - de l'arrêt propre de cyclosafed.service

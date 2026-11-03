@@ -111,7 +111,7 @@ if [ $? -eq 4 ]; then
   # Créer le fichier service
 cat << EOF | sudo tee /etc/systemd/system/gpiod.service
 [Unit]
-Description=gpio daemon controlling led blinking, button press and battery monitoring
+Description=gpio daemon controlling screen, button press and battery monitoring
 StartLimitIntervalSec=60
 StartLimitBurst=3
 

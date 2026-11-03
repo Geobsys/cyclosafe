@@ -9,16 +9,21 @@ Le chemin vers ces scripts doit être indiqué par la variable d'environnement *
 Script ayant plusieurs fonctions :
 
 - monitoring du bouton d'extinction : Retourne 255 (-1) lors de l'appui du bouton
-- contrôle des leds : clignotement des led
+- affichage sur l'écran OLED 128x32 (SSD1306, I2C `0x3C`, via la librairie **luma.oled**) :
+	- `BAT` : pourcentage de batterie donné par la jauge, suivi de `LOW` s'il est inférieur à `LOW_BATTERY_PERCENT`
+	- `SD` : taux d'occupation de la carte SD et espace libre, ou `FULL` si l'espace libre est inférieur à `LOW_STORAGE_TRESHOLD`
+	- `REC` : `ON` si un processus `ros2 bag record` est en cours, `OFF` sinon
+	- un point clignotant en haut à droite indique que le script tourne
+	- lors d'un arrêt (bouton ou batterie vide), un message est affiché jusqu'à la coupure de l'alimentation
 - monitoring de la batterie : mesure la tension et l'état de charge toutes les 10s. Retourne 254 (-2) si la tension est inférieure à la tension minimale.
-- monitoring de l'espace de stockage restant : un espace insuffisant déclenche le voyant de stockage plein mais ne provoque pas l'arrêt de raspberry
+- monitoring de l'espace de stockage restant (toutes les 30s) : un espace insuffisant est signalé sur l'écran mais ne provoque pas l'arrêt de raspberry
+
+Si l'écran n'est pas détecté au démarrage, le script continue de fonctionner sans affichage.
 
 ### Valeurs par défaut (paramètrables dans gpio.py)
 
 - **BTN_RST_GPIO=20** : gpio pin auquel est connecté le bouton d'arrêt.
-- **LED_BATTERY_GPIO=9** : gpio pin de la led batterie faible
-- **LED_BUZY_GPIO=7** : gpio pin de la led d'état
-- **LED_SD_CARD_GPIO=10** : gpio pin de la led stockage plein
+- **OLED_I2C_PORT=1** / **OLED_I2C_ADDRESS=0x3C** : bus et adresse I2C de l'écran
 - **BUTTON_SHUTDOWN=255** : valeur de retour (alias code d'erreur) pour un appui sur le bouton. **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
 - **BUTTON_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
 - **NBR_CELLS=2** : nombre d'accus dans la batterie
@@ -83,6 +88,6 @@ Service ayant plusieurs fonctions :
 
 ### Variables d'environnement liées
 
-> **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel s'allume le voyant de stockage plein.
+> **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel l'enregistrement n'est pas lancé.
 
 > **CYCLOSAFE_LOGS** : définit le répertoire où on_off.log est enregistré

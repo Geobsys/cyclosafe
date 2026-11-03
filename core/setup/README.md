@@ -84,7 +84,7 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est fait automatiquement avec le script **setup.sh**).
 
-> **dtparam=i2c_arm=on** : active le bus I2C utilisé par la jauge de batterie
+> **dtparam=i2c_arm=on** : active le bus I2C utilisé par la jauge de batterie et l'écran OLED
 
 > **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe
 
@@ -123,11 +123,9 @@ Définit l'ensemble des variables d'environnement utilisées par cyclosafe.
 
 > **SHUTDOWN_DELAY** : temps imparti à l'arrêt du service [**cyclosafed.service**](systemd/README#cyclosafedservice) pour se terminer correctement avant d'éteindre le raspberry.
 
-> **LOW_BATTERY_PERCENT** : pourcentage de batterie (valuer flottante de 0 à 1) en dessous duquel s'allume le boyant batterie faible 
+> **LOW_BATTERY_PERCENT** : pourcentage de batterie (valuer flottante de 0 à 1) en dessous duquel `LOW` est affiché à côté de la batterie sur l'écran
 
-> **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel s'allume le voyant de stockage plein.
-
-> **LED_BRIGHTNESS** : valeur flottante de 0 à 1 définissant le luminosité avec laquelle les leds sont allumées
+> **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel `FULL` est affiché sur l'écran et l'enregistrement n'est pas lancé.
 
 > **ENCRYPTION** : `1` pour activer l'encryptage des bags à mesure qu'ils sont créés.
 
