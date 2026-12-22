@@ -42,7 +42,11 @@ fi
 if [ $DISK_USAGE -lt $LOW_STORAGE_TRESHOLD ]; then
 	log "INFO" "Low storage detected ($DISK_USAGE MB available). Recording disabled"
 	RECORD_OPTION="false"
+	# Neither the recorder nor the encryptor are started
 	EXPECTED_NODES=$((EXPECTED_NODES - 1))
+	if [ "$ENCRYPT_OPTION" = "true" ]; then
+		EXPECTED_NODES=$((EXPECTED_NODES - 1))
+	fi
 else
 	log "INFO" "Storage OK ($DISK_USAGE MB available). Recording enabled"
 fi
@@ -67,24 +71,53 @@ ros2 launch cyclosafe cyclosafe.launch.py record:=$RECORD_OPTION encrypt:=$ENCRY
 LAUNCH_PID=$!
 CHECK_INTERVAL=30
 
-# Fonction pour vérifier les nœuds actifs
+# Only these nodes trigger a full restart. Sensor nodes are respawned one by one by
+# the launch description: a dead sensor must not interrupt the others.
+REQUIRED_NODES=()
+if [ "$RECORD_OPTION" = "true" ]; then
+	REQUIRED_NODES+=("/rosbag2_recorder")
+	if [ "$ENCRYPT_OPTION" = "true" ]; then
+		REQUIRED_NODES+=("/bag_crypto_node")
+	fi
+fi
+
+# Print the required nodes missing from the given node list
+missing_nodes() {
+	local node
+	for node in "${REQUIRED_NODES[@]}"; do
+		grep -qxF -- "$node" <<< "$1" || echo "$node"
+	done
+}
+
+LAST_COUNT=""
+
 check_nodes() {
-	local active_nodes_first
-	local active_nodes_second
-	
-	active_nodes_first=$(ros2 node list | wc -l)
-	
-	sleep 1
-	
-	active_nodes_second=$(ros2 node list | wc -l)
-	
-	if [ "$active_nodes_first" -lt "$EXPECTED_NODES" ] && [ "$active_nodes_second" -lt "$EXPECTED_NODES" ]; then
-		log "WARNING" "Expected $EXPECTED_NODES nodes, but only $active_nodes_first/$active_nodes_second found in consecutive checks. Restarting..."
-		kill -SIGINT $LAUNCH_PID
+	local nodes missing count
+
+	nodes=$(ros2 node list || true)
+	missing=$(missing_nodes "$nodes")
+	if [ -n "$missing" ]; then
+		# Check twice, discovery may be temporarily incomplete
+		sleep 1
+		nodes=$(ros2 node list || true)
+		missing=$(missing_nodes "$nodes")
+	fi
+
+	if [ -n "$missing" ]; then
+		log "WARNING" "Required nodes not found: $(echo $missing). Restarting..."
+		kill -SIGINT $LAUNCH_PID 2>/dev/null || true
 		exit 1
-	elif [ "$active_nodes_first" -lt "$EXPECTED_NODES" ] || [ "$active_nodes_second" -lt "$EXPECTED_NODES" ]; then
-		# Si seulement une des deux vérifications échoue, on log un avertissement mais on continue
-		log "INFO" "Node count fluctuation detected: $active_nodes_first/$active_nodes_second (expected: $EXPECTED_NODES). Continuing monitoring..."
+	fi
+
+	# Missing sensors are only logged, when the count changes
+	count=$(grep -c '^/' <<< "$nodes" || true)
+	if [ "$count" != "$LAST_COUNT" ]; then
+		if [ "$count" -lt "$EXPECTED_NODES" ]; then
+			log "WARNING" "Only $count/$EXPECTED_NODES nodes running, at least one sensor is down: $(echo $nodes)"
+		elif [ -n "$LAST_COUNT" ]; then
+			log "INFO" "$count/$EXPECTED_NODES nodes running"
+		fi
+		LAST_COUNT="$count"
 	fi
 }
 
@@ -95,5 +128,7 @@ while kill -0 $LAUNCH_PID 2>/dev/null; do
 	check_nodes
 done
 
-# Attendre la fin du ros2 launch (si jamais on sort de la boucle sans l'avoir tué)
-wait $LAUNCH_PID
+# A requested stop goes through cleanup(): getting here means ros2 launch died
+wait $LAUNCH_PID || true
+log "ERROR" "ros2 launch stopped unexpectedly"
+exit 1

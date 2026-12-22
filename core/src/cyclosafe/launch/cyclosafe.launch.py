@@ -26,6 +26,9 @@ launch_dir = os.path.join(package_dir, 'launch')
 sys.path.insert(0, launch_dir)
 from cyclosafe_config import Sensor, SensorTypeEnum
 
+# Delay before restarting a sensor node that exited
+RESPAWN_DELAY = 10.0
+
 def str2bool(v):
     return v.lower() in ("yes", "true", "t", "1")
 
@@ -112,7 +115,10 @@ def launch_setup(context):
                         # arguments=['--ros-args', '--log-level', 'debug'],
                     )])])
     for sensor in sensors_list:
-        if sensor.enable == False or sensor.port == None:
+        if sensor.enable == False:
+            continue
+        if sensor.port == None:
+            print(f"Warning: port not found, sensor {sensor.topic} is not started")
             continue
         params = sensor.parameters.copy()
         params.append({'start_time': float(time_start)})
@@ -124,6 +130,9 @@ def launch_setup(context):
             output='screen',
             emulate_tty=True,
             parameters=params,
+            # A failing sensor is restarted alone, without interrupting the others
+            respawn=True,
+            respawn_delay=RESPAWN_DELAY,
             arguments=['--ros-args', '--log-level', log_level if sensor.log_level == None else sensor.log_level],
         )]
         if sensor.delay != None:

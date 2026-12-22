@@ -69,7 +69,7 @@ Service ayant plusieurs fonctions :
 
 - sourcer l'environnement ROS puis lancer la [**launch  description principale**](../src/cyclosafe/README.md#launch-description)
   - si l'espace restant sur la carte SD est inférieur à `LOW_STORAGE_TRESHOLD`, les données mesurées ne seront pas enregistrées.
-- monitoring de la launch description de la [**launch  description principale**] : si un des noeuds ne se lance pas correctement ou s'arrête en cours d'exécution, l'ensemble des noeuds sont relancés.
+- monitoring de la launch description de la [**launch  description principale**] : si l'enregistrement ou l'encryptor s'arrête, l'ensemble des noeuds est relancé. Les noeuds des capteurs sont relancés individuellement par la launch description (`respawn`) ; s'il en manque, un avertissement est ajouté au log.
 - log du démarrage/arrêt des mesures dans ***$CYCLOSAFE_LOGS/cyclosafe.log***
 
 ### Variables d'environnement liées

@@ -24,7 +24,7 @@ Il lance le script [`launch_wrapper.sh`](../../scripts/launch_wrapper.sh). Il s'
 
 > **Note** : ce service est dépendant du bon fonctionnement de [**gpiod.service**](#gpiodservice). Il démarre après [**gpsd.service et chrony.service**](#synchronisation-de-lheure-gpsd--chrony) et attend jusqu'à ~2 min (`chronyc waitsync`) que l'heure soit synchronisée par le GPS avant de lancer les mesures. Sans fix GPS dans ce délai, les mesures démarrent quand même.
 
-> Si un des noeuds n'est pas correment lancé ou s'arrête, le service est relancé.
+> Si l'enregistrement (`ros2 bag record`) ou l'encryptor s'arrête, le service est relancé. Un capteur en panne est relancé seul, sans interrompre les autres.
 
 ### Fermeture : SIGINT
 
