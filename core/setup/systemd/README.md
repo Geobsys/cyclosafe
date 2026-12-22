@@ -57,6 +57,19 @@ Il est crucial que ce service démarre correctement car le script est responsabl
 - du monitoring de l'espace restant sur la carte SD
 - de l'arrêt propre de cyclosafed.service
 
+## Watchdog matériel
+
+Si le système est complètement figé (noyau ou systemd), le bouton d'extinction ne peut plus fonctionner. Le watchdog matériel du raspberry redémarre alors la carte au bout de 15s. Configuration dans ***/etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf*** (copie de [**cyclosafe-watchdog.conf**](cyclosafe-watchdog.conf)), installée par `setup_services.sh`.
+
+> Il s'agit d'un redémarrage et non d'une extinction. Les mesures reprennent ensuite si **cyclosafed.service** est activé au démarrage. Le fichier .mcap en cours d'écriture peut être corrompu.
+
+Vérifier que le watchdog est actif :
+
+~~~
+systemctl show -p RuntimeWatchdogUSec   # doit afficher 15s
+sudo wdctl                              # état du watchdog matériel
+~~~
+
 ## Synchronisation de l'heure (gpsd + chrony)
 
 Le raspberry n'ayant pas de RTC, l'heure système au démarrage est celle du dernier arrêt (`fake-hwclock`). Elle est corrigée à partir du GPS par deux services système (paquets Debian), configurés par `setup_services.sh` :

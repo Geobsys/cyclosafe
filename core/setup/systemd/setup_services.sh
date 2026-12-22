@@ -134,6 +134,12 @@ WantedBy=multi-user.target
 EOF
 fi
 
+info "Configuring hardware watchdog"
+
+sudo mkdir -p /etc/systemd/system.conf.d
+sudo cp "$parent_path/cyclosafe-watchdog.conf" /etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf
+sudo systemctl daemon-reexec
+
 info "Configuring GPS time synchronisation (gpsd + chrony + PPS)"
 
 # -n: read the GPS without waiting for a client (required by chrony)
