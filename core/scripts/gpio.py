@@ -12,13 +12,10 @@
 # license as circulated by CEA, CNRS and INRIA at:
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
-import os, time, sys, signal
-import psutil
-from bq34z100 import BQ34Z100
+# The gauge, the screen and the storage are optional: a failure of one of them is only printed.
+
+import os, time
 from gpiozero import Button
-from luma.core.interface.serial import i2c
-from luma.core.render import canvas
-from luma.oled.device import ssd1306
 
 BTN_RST_GPIO = 20
 
@@ -27,8 +24,6 @@ OLED_I2C_ADDRESS = 0x3C
 OLED_WIDTH = 128
 OLED_HEIGHT = 32
 OLED_LINE_HEIGHT = 11
-
-button = Button(BTN_RST_GPIO, pull_up=None, active_state=False, bounce_time=0.1)
 
 class BatteryException(Exception):
 	pass
@@ -44,9 +39,16 @@ VOLTAGE_RANGE = CHARGE_VOLTAGE - MIN_VOLTAGE
 BUS_CHARGE_VOLTAGE = NBR_CELLS * CHARGE_VOLTAGE
 BATTERY_VOLTAGE_TRESHOLD = BUS_CHARGE_VOLTAGE - (NBR_CELLS * VOLTAGE_RANGE)
 
-LOW_BATTERY_PERCENT = float(os.getenv("LOW_BATTERY_PERCENT", "0.2"))
+def env_number(name, default):
+	try:
+		return float(os.getenv(name, default))
+	except ValueError:
+		print(f"Invalid value for {name}, using {default}", flush=True)
+		return float(default)
 
-LOW_STORAGE_TRESHOLD = int(os.getenv("LOW_STORAGE_TRESHOLD", "512"))
+LOW_BATTERY_PERCENT = env_number("LOW_BATTERY_PERCENT", 0.2)
+
+LOW_STORAGE_TRESHOLD = env_number("LOW_STORAGE_TRESHOLD", 512)
 
 class GPIOController():
 	def __init__(self):
@@ -58,18 +60,20 @@ class GPIOController():
 		self.recording = False
 		self.heartbeat = False
 
-		try:
-			self.oled = ssd1306(i2c(port=OLED_I2C_PORT, address=OLED_I2C_ADDRESS), width=OLED_WIDTH, height=OLED_HEIGHT)
-		except Exception as e:
-			print(f"OLED init failed: {e}")
-			self.oled = None
+		self.oled = None
+		self.gauge = None
+		self.errors = {}
 
-		self.gauge = BQ34Z100(1)
+	def init_oled(self):
+		from luma.core.interface.serial import i2c
+		from luma.oled.device import ssd1306
+		self.oled = ssd1306(i2c(port=OLED_I2C_PORT, address=OLED_I2C_ADDRESS), width=OLED_WIDTH, height=OLED_HEIGHT)
 
 	def draw(self, lines):
 		if not self.oled:
 			return
 		try:
+			from luma.core.render import canvas
 			with canvas(self.oled) as draw:
 				for i, line in enumerate(lines):
 					draw.text((0, i * OLED_LINE_HEIGHT), line, fill="white")
@@ -99,20 +103,22 @@ class GPIOController():
 		self.draw([battery, storage, recording])
 
 	def check_battery_state(self):
-		if not self.gauge:
-			return
 		try:
+			if not self.gauge:
+				from bq34z100 import BQ34Z100
+				self.gauge = BQ34Z100(1)
 			voltage = self.gauge.get_voltage_V()
 			state_of_charge = self.gauge.get_state_of_charge()
-		except:
+		except Exception:
 			self.battery_percent = None
-			return
+			raise
 		self.battery_percent = state_of_charge
 		self.battery_low = state_of_charge < LOW_BATTERY_PERCENT * 100
 		if voltage < BATTERY_VOLTAGE_TRESHOLD:
 			raise BatteryException()
 
 	def check_sd_card(self) -> bool:
+		import psutil
 		usage = psutil.disk_usage("/")
 		mb_available = usage.free / 1024 / 1024
 		self.storage_percent = usage.percent
@@ -122,6 +128,7 @@ class GPIOController():
 
 	def check_recording(self):
 		# Recording is started by the launch description through "ros2 bag record"
+		import psutil
 		recording = False
 		for proc in psutil.process_iter(["cmdline"]):
 			cmdline = proc.info["cmdline"] or []
@@ -130,60 +137,54 @@ class GPIOController():
 				break
 		self.recording = recording
 
-	def cleanup(self, message = None):
-		if not self.oled:
-			return
-		if message:
-			# The message stays on screen until power is cut
-			self.heartbeat = False
-			self.oled.persist = True
-			self.draw(message)
-		else:
-			self.oled.cleanup()
-
-	def routine(self):
-		shutdown_type = 0
+	def run_step(self, step):
+		"""Run a monitoring step. A failure is printed (once per error) but never propagated."""
 		try:
-			count = 0
+			step()
+			self.errors.pop(step.__name__, None)
+		except BatteryException:
+			raise
+		except Exception as e:
+			if self.errors.get(step.__name__) != repr(e):
+				self.errors[step.__name__] = repr(e)
+				print(f"{step.__name__} failed: {e!r}", flush=True)
+
+	def monitor(self, button) -> int:
+		"""Battery, storage and screen loop. Return the exit code when the raspberry pi must be shut down."""
+		self.run_step(self.init_oled)
+		count = 0
+		try:
 			while not button.is_pressed:
 				if count % 40 == 0:
-					self.check_battery_state()
+					self.run_step(self.check_battery_state)
 				if count % 120 == 0:
-					self.check_sd_card()
+					self.run_step(self.check_sd_card)
 				if count % 8 == 0:
-					self.check_recording()
+					self.run_step(self.check_recording)
 				if count % 4 == 0:
 					self.heartbeat = not self.heartbeat
-					self.refresh_display()
+					self.run_step(self.refresh_display)
 				time.sleep(0.25)
 				count += 1
-			print("Shutting down...")
-			shutdown_type = BUTTON_SHUTDOWN
-			self.cleanup(["Shutting down..."])
+			shutdown_code = BUTTON_SHUTDOWN
+			message = ["Shutting down..."]
 		except BatteryException:
-			shutdown_type = BATTERY_SHUTDOWN
-			self.cleanup(["Battery empty", "Shutting down..."])
+			shutdown_code = BATTERY_SHUTDOWN
+			message = ["Battery empty", "Shutting down..."]
+		# The message stays on screen until power is cut
+		self.heartbeat = False
+		self.draw(message)
+		return shutdown_code
 
-		return shutdown_type
+def main():
+	button = Button(BTN_RST_GPIO, pull_up=None, active_state=False, bounce_time=0.1)
 
-gpio_controler = GPIOController()
+	controller = GPIOController()
+	shutdown_code = controller.monitor(button)
+	print(f"Shutting down (code {shutdown_code})", flush=True)
 
-def signal_handler(signum, frame):
-	gpio_controler.cleanup()
-	sys.exit(0)
-
-def main(args=None):
-	global gpio_controler
-
-	signal.signal(signal.SIGINT, signal_handler)
-	signal.signal(signal.SIGTERM, signal_handler)
-	shutdown_code = 0
-	try:
-		shutdown_code = gpio_controler.routine()
-	except:
-		pass
-
-	sys.exit(shutdown_code)
+	# Skip the exit handlers: they access the I2C bus and would clear the screen
+	os._exit(shutdown_code)
 
 if __name__ == '__main__':
 	main()

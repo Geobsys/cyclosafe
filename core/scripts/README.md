@@ -18,7 +18,7 @@ Script ayant plusieurs fonctions :
 - monitoring de la batterie : mesure la tension et l'état de charge toutes les 10s. Retourne 254 (-2) si la tension est inférieure à la tension minimale.
 - monitoring de l'espace de stockage restant (toutes les 30s) : un espace insuffisant est signalé sur l'écran mais ne provoque pas l'arrêt de raspberry
 
-Si l'écran n'est pas détecté au démarrage, le script continue de fonctionner sans affichage.
+L'écran, la jauge et la surveillance de la carte SD sont optionnels : s'ils sont absents ou en erreur, le script continue de fonctionner.
 
 ### Valeurs par défaut (paramètrables dans gpio.py)
 
