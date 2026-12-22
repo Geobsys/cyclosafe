@@ -52,22 +52,24 @@ class ImagePublisherPy(AImagePublisher):
 	def destroy(self):
 		if hasattr(self, 'cam'):
 			self.cam.stop()
+			self.cam.close()
 		super().destroy_node()
 
 def main(args=None):
+	image_publisher = None
 	try:
 		rclpy.init(args=args)
-		image_pubisher = ImagePublisherPy()
-		rclpy.spin(image_pubisher)
+		image_publisher = ImagePublisherPy()
+		rclpy.spin(image_publisher)
 	
 	except (KeyboardInterrupt, ExternalShutdownException):
 		pass
 
 	finally:
-		if 'image_publisher' in locals():
-			image_pubisher.cam.stop()
-			image_pubisher.destroy_node()
-		rclpy.shutdown()
+		if image_publisher is not None:
+			image_publisher.destroy()
+		# The context is already shut down when stopped by a signal
+		rclpy.try_shutdown()
 
 if __name__ == '__main__':
 	main()
