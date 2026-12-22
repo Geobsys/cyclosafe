@@ -18,12 +18,14 @@ from collections import deque
 from abc import abstractmethod
 from cyclosafe_interfaces.srv import SaveImages
 from enum import IntEnum
-import os
+import os, time, threading
 import cv2
 from rclpy.time import Time, S_TO_NS
 from typing import Any
 
 MS_TO_NS = (1000 * 1000)
+
+WATCHDOG_INIT_TIME = 15.0
 
 IMAGES_PATH = os.getenv("HOME") + "/data/images/"
 
@@ -46,7 +48,11 @@ class AImagePublisher(Node):
 			self.declare_parameter('preview', False, ParameterDescriptor(description="Enable/Disable preview. Only before start"))
 			self.declare_parameter('start_time', 0.0, ParameterDescriptor(description="Time to be used as the beginning of the simulation. Float value of seconds since epoch."))
 			self.declare_parameter('no_compression', False, ParameterDescriptor(description="Disable jpeg compression. Use Image instead of CompressedImage."))
+			self.declare_parameter('watchdog_timeout', 15.0, ParameterDescriptor(description="Exit if no image was published for this duration in seconds, so that the node gets respawned. 0 to disable."))
 			self.update_parameters()
+
+			# Started before the camera init, which may hang as well
+			self.start_watchdog()
 
 			# Read only once: the camera is only configured at startup
 			self.resolution = self.get_parameter('resolution').get_parameter_value().integer_array_value
@@ -72,6 +78,23 @@ class AImagePublisher(Node):
 			raise e
 	
 		self.get_logger().info('Camera publisher node started')
+
+	def start_watchdog(self):
+		# Extra time for the camera init, which is slow when the whole system is starting
+		self.last_image_time = time.monotonic() + WATCHDOG_INIT_TIME
+		self.watchdog_timeout = self.get_parameter('watchdog_timeout').get_parameter_value().double_value
+		if self.watchdog_timeout > 0:
+			threading.Thread(target=self.watchdog, daemon=True).start()
+
+	def watchdog(self):
+		"""Runs in its own thread: a capture on a stuck camera blocks the executor forever"""
+		while True:
+			time.sleep(1)
+			elapsed = time.monotonic() - self.last_image_time
+			if elapsed > max(self.watchdog_timeout, 5 * self.interval):
+				self.get_logger().error(f"No image published for {elapsed:.0f}s, exiting")
+				# Skip the cleanup: it would hang on a stuck camera
+				os._exit(1)
 
 	@abstractmethod
 	def init_camera(self):
@@ -146,6 +169,7 @@ class AImagePublisher(Node):
 		
 		msg.header.stamp = self.get_clock().now().to_msg()
 		self.pub.publish(msg)
+		self.last_image_time = time.monotonic()
 
 	def update_parameters(self):
 		self.compression = self.get_parameter('compression').get_parameter_value().integer_value
