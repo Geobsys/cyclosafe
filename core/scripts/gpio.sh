@@ -36,16 +36,23 @@ log "INFO" "Powered on"
 cd $SCRIPT_DIR
 export PYTHONPATH=$SCRIPT_DIR:$PYTHONPATH
 export LOW_STORAGE_TRESHOLD=$LOW_STORAGE_TRESHOLD
-python3 "$PYTHON_SCRIPT"
-EXIT_CODE="$?"
 
-if [ $EXIT_CODE -eq 255 ]; then
-	log "INFO" "Shutdown triggered by button"
-elif [ $EXIT_CODE -eq 254 ]; then
-	log "INFO" "Shutdown triggered by low battery"
-else
-	log "ERROR" "Unknown exit code $EXIT_CODE"
-fi
+# The shutdown button depends on this script: restart it forever if it crashes,
+# and never stop the recording for any other reason than a shutdown request.
+while true; do
+	python3 "$PYTHON_SCRIPT"
+	EXIT_CODE="$?"
+
+	if [ $EXIT_CODE -eq 255 ]; then
+		log "INFO" "Shutdown triggered by button"
+		break
+	elif [ $EXIT_CODE -eq 254 ]; then
+		log "INFO" "Shutdown triggered by low battery"
+		break
+	fi
+	log "ERROR" "$PYTHON_SCRIPT stopped unexpectedly (exit code $EXIT_CODE), restarting"
+	sleep 2
+done
 
 systemctl stop cyclosafed.service
 
@@ -73,9 +80,5 @@ else
 	log "INFO" "Service stopped successfully after ${total_wait_time}s"
 fi
 
-if [ $EXIT_CODE -eq 255 ] || [ $EXIT_CODE -eq 254 ]; then
-	log "INFO" "Shutting down system"
-	shutdown -h now
-else
-	log "WARNING" "Shutdown cancelled"
-fi
+log "INFO" "Shutting down system"
+shutdown -h now
