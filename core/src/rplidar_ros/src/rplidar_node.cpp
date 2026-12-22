@@ -86,6 +86,7 @@ class RPlidarNode : public rclcpp::Node
         this->declare_parameter<std::string>("topic_name",std::string("scan"));
         this->declare_parameter<std::string>("scan_mode",std::string());
         this->declare_parameter<float>("scan_frequency",10);
+        this->declare_parameter<int>("max_scan_failures", 5);
         
         this->get_parameter_or<std::string>("channel_type", channel_type, "serial");
         this->get_parameter_or<std::string>("tcp_ip", tcp_ip, "192.168.0.7"); 
@@ -101,6 +102,7 @@ class RPlidarNode : public rclcpp::Node
         this->get_parameter_or<bool>("auto_standby", auto_standby, false);
         this->get_parameter_or<std::string>("topic_name", topic_name, "scan");
         this->get_parameter_or<std::string>("scan_mode", scan_mode, std::string());
+        this->get_parameter_or<int>("max_scan_failures", max_scan_failures, 5);
         if(channel_type == "udp")
             this->get_parameter_or<float>("scan_frequency", scan_frequency, 20.0);
         else
@@ -353,6 +355,18 @@ class RPlidarNode : public rclcpp::Node
         return true;
     }
 
+    // Reboot the lidar so that it is in a clean state for the next start of the node
+    void reset_device()
+    {
+        if (nullptr == drv) {
+            return;
+        }
+        RCLCPP_WARN(this->get_logger(), "Resetting lidar");
+        drv->reset();
+        // let the command be sent before the serial port is closed
+        rclcpp::sleep_for(std::chrono::milliseconds(100));
+    }
+
     void stop()
     {
         if (nullptr == drv) {
@@ -408,12 +422,14 @@ public:
         
         // get rplidar device info
         if (!getRPLIDARDeviceInfo(drv)) {
+            reset_device();
             delete drv; drv = nullptr;
             return -1;
         }
 
         // check health...
         if (!checkRPLIDARHealth(drv)) {
+            reset_device();
             delete drv; drv = nullptr;
             return -1;
         }
@@ -433,6 +449,7 @@ public:
 
         /* start motor and scanning */
         if (!auto_standby && !this->start()) {
+            reset_device();
             delete drv; drv = nullptr;
             return -1;
         }
@@ -449,6 +466,8 @@ public:
         rclcpp::Time start_scan_time;
         rclcpp::Time end_scan_time;
         double scan_duration;
+        int scan_failures = 0;
+        int ret = 0;
         while (rclcpp::ok() && !need_exit) {
             sl_lidar_response_measurement_node_hq_t nodes[8192];
             size_t   count = _countof(nodes);
@@ -468,6 +487,22 @@ public:
             op_result = drv->grabScanDataHq(nodes, count);
             end_scan_time = this->now();
             scan_duration = (end_scan_time - start_scan_time).seconds();
+
+            // The SDK never recovers from a serial error, and a silent lidar would otherwise
+            // go unnoticed: exit, the node is respawned by the launch description.
+            // Each failure is a 2s timeout. No scan is expected while the motor is stopped.
+            if (op_result == SL_RESULT_OK || !is_scanning) {
+                scan_failures = 0;
+            } else {
+                scan_failures++;
+                RCLCPP_WARN(this->get_logger(), "No scan received from lidar (%d/%d), code: %x",
+                    scan_failures, max_scan_failures, op_result);
+                if (max_scan_failures > 0 && scan_failures >= max_scan_failures) {
+                    RCLCPP_ERROR(this->get_logger(), "Lidar is not responding, exiting");
+                    ret = -1;
+                    break;
+                }
+            }
 
             if (op_result == SL_RESULT_OK) {
                 if(scan_frequency_tunning_after_scan) { //Set scan frequency(For Slamtec Tof lidar)
@@ -547,8 +582,11 @@ public:
         drv->setMotorSpeed(0);
         drv->stop();
         RCLCPP_INFO(this->get_logger(),"Stop motor");
+        if (ret != 0) {
+            reset_device();
+        }
         if (drv) { delete drv;  drv = nullptr; }
-        return 0;
+        return ret;
     }
 
   private:
@@ -573,6 +611,7 @@ public:
     size_t angle_compensate_multiple = 1;//it stand of angle compensate at per 1 degree
     std::string scan_mode;
     float scan_frequency;
+    int max_scan_failures = 5;
     /* State */
     bool is_scanning = false;
 
