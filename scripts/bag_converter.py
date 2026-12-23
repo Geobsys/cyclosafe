@@ -241,44 +241,42 @@ class RosBagExporter:
 		
 		def task():
 			try:
+				# Always a JPEG (see ACamera.py): keep the original data, encoding it again would degrade it
+				if 'CompressedImage' in msg_type:
+					filepath.write_bytes(msg.data)
+					return
+
 				np_arr = np.frombuffer(msg.data, np.uint8)
 				
-				if 'CompressedImage' in msg_type:
-					cv_img = cv2.imdecode(np_arr, cv2.IMREAD_COLOR)
-				else:
-					height = msg.height
-					width = msg.width
-					encoding = msg.encoding
-					
-					if encoding in ['rgb8', 'bgr8']:
-						channels = 3
-						dtype = np.uint8
-					elif encoding in ['rgb16', 'bgr16']:
-						channels = 3
-						dtype = np.uint16
-					elif encoding in ['mono8']:
-						channels = 1
-						dtype = np.uint8
-					elif encoding in ['mono16']:
-						channels = 1
-						dtype = np.uint16
-					else:
-						logger.warning(f"Unsupported encoding: {encoding}")
-						self.stats["errors"] += 1
-						return
-					
-					if channels == 1:
-						cv_img = np_arr.reshape((height, width))
-					else:
-						cv_img = np_arr.reshape((height, width, channels))
-					
-					cv_img = cv_img.astype(dtype)
+				height = msg.height
+				width = msg.width
+				encoding = msg.encoding
 				
-				if cv_img is not None:
-					cv2.imwrite(str(filepath), cv_img)
+				if encoding in ['rgb8', 'bgr8']:
+					channels = 3
+					dtype = np.uint8
+				elif encoding in ['rgb16', 'bgr16']:
+					channels = 3
+					dtype = np.uint16
+				elif encoding in ['mono8']:
+					channels = 1
+					dtype = np.uint8
+				elif encoding in ['mono16']:
+					channels = 1
+					dtype = np.uint16
 				else:
-					logger.warning(f"Failed to decode image at timestamp {timestamp_sec}")
+					logger.warning(f"Unsupported encoding: {encoding}")
 					self.stats["errors"] += 1
+					return
+				
+				if channels == 1:
+					cv_img = np_arr.reshape((height, width))
+				else:
+					cv_img = np_arr.reshape((height, width, channels))
+				
+				cv_img = cv_img.astype(dtype)
+				
+				cv2.imwrite(str(filepath), cv_img)
 					
 			except Exception as e:
 				logger.error(f"Error exporting image: {e}")
