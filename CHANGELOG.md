@@ -29,6 +29,8 @@
 - gpx_exporter.py: uses the GPS time instead of the clock of the raspberry, when available
 - the battery gauge and the screen use the I2C bus 6 (GPIO0 and GPIO1), as wired on the CM4 board, instead of 1
 - the shutdown button is handled by the kernel (`gpio-shutdown` overlay) instead of gpio.py, and must be held for 1s. On a device already installed, run install.sh and setup_services.sh again then reboot
+- cyclosafe.launch.py
+  - the `log_level` argument was ignored, it now applies to every sensor without its own `log_level`
 
 ### Removed
 

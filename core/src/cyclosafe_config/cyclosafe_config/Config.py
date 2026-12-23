@@ -1,5 +1,5 @@
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -45,7 +45,7 @@ class Sensor:
 			  enable: bool = True,parameters: list[Any] = [],
 			  description: str = "", transform: List[str] = None, topic: str = "range", color: ColorRGBA | str = None,
 			  port_hint: str = None,
-			  delay: float | None = None, log_level: str = "info"):
+			  delay: float | None = None, log_level: str | None = None):
 		self.type = type
 		self.description = description
 		self.enable = enable

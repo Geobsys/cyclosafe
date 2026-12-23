@@ -98,6 +98,6 @@ Les paramètres sont donnés sous forme de *kwargs* lors de l'instanciation.
 > - **Attention** : il n'y aucune garantie que cet ordre sera respecté
 
 > **log_level** : str
-> - défaut: **"info""**
+> - défaut: **None** (utilise l'argument **log_level** de la launch description)
 > - permet d'indiquer pour un noeud un niveau de log potentiellement différent du reste de la config 
 > - prend la priorité sur l'argument **log_level** de la launch description
