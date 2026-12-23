@@ -14,7 +14,7 @@ import rclpy
 from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from sensor_msgs.msg import NavSatFix, NavSatStatus
-from cyclosafe_interfaces.msg import NavSatInfo
+from gps_msgs.msg import GPSFix, GPSStatus
 import xml.etree.ElementTree as ET
 import xml.dom.minidom as minidom
 import math
@@ -62,7 +62,7 @@ class GPSConverterNode(Node):
 		self.gpx_track_name = self.get_parameter("gpx_track_name").get_parameter_value().string_value
 
 		self.publisher = self.create_publisher(NavSatFix, self.topic, 10)
-		self.suscriber = self.create_subscription(NavSatInfo, self.topic_src, self.gps_callback, 10)
+		self.suscriber = self.create_subscription(GPSFix, self.topic_src, self.gps_callback, 10)
 
 		self.gpx_file = None
 		self.gpx_root = None
@@ -75,11 +75,11 @@ class GPSConverterNode(Node):
 		if self.gpx_enabled:
 			self.get_logger().info(f"GPX recording enabled, file: {self.gpx_file_path}")
 
-	def gps_callback(self, msg: NavSatInfo):
-		if msg.status.status == NavSatStatus.STATUS_FIX:
+	def gps_callback(self, msg: GPSFix):
+		if msg.status.status == GPSStatus.STATUS_FIX:
 			fix = NavSatFix()
 			fix.header.stamp = msg.header.stamp
-			fix.status = msg.status
+			fix.status = NavSatStatus(status=NavSatStatus.STATUS_FIX, service=NavSatStatus.SERVICE_GPS)
 			fix.latitude = msg.latitude if not math.isnan(fix.latitude) else fix.latitude
 			fix.longitude = msg.longitude if not math.isnan(fix.longitude) else fix.longitude
 			fix.altitude = msg.altitude

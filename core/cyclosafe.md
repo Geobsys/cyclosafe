@@ -36,7 +36,7 @@ Noeud central du projet.
 
 Contient :
 - l'ensemble des noeuds de capteur écrits en python, à savoir :
-	- [**noeud gps**](src/cyclosafe/README.md#gpspy) publiant des *cyclosafe_interfaces/msg/NavSatInfo*
+	- [**noeud gps**](src/cyclosafe/README.md#gpspy) publiant des *gps_msgs/msg/GPSFix*
 	- [**noeud caméra**](src/cyclosafe/README.md#camera_pipy) publiant des *sensor_msgs/msg/CompressedImage* sur le topic ***
 	- [**noeud d'encryption**](src/cyclosafe/README.md#encryptorpy) : surveille les rosbag créés dans un dossier donné, les compresse et les encrypte au fur et à mesure qu'ils sont créés.
 - l'implémentation de classes utilisées par des noeuds ou d'autres packages :
@@ -55,7 +55,6 @@ Ces classes sont également utilisées par l'environnement [**viewer/**](../view
 ## cyclosafe_interfaces
 
 Définit les interfaces ROS 2 propres au projet, à savoir :
-- ***cyclosafe_interfaces/msg/NavSatinfo*** : extension de sensor_msgs/msg/NavSatFix intégrant des données supplémentaires comme l'altitude, la vitesse, le nombre de satellites utilisées et la dop.
 - ***cyclosafe_interfaces/srv/SaveImages (obsolete)*** : service permettant l'interaction entre le noeud hub (supprimé) et le noeud caméra. Demande au noeud caméra d'enregistrer les images prises sur les X dernières secondes.
 
 [**src/cyclosafe_interfaces/README.md**](src/cyclosafe_interfaces/README.md)

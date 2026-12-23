@@ -279,7 +279,7 @@ class RosbagPlayerWindow(QMainWindow):
 
 			self.sonar_graph.set_bag_info(self.working_path, self.bag_info, self.bag_path)
 			for topic_str, topic in self.bag_info.topic_info.items():
-				if topic.msg_type == "cyclosafe_interfaces/msg/NavSatInfo":
+				if topic.msg_type == "gps_msgs/msg/GPSFix":
 					self.gps_map_widget.load_rosbag(self.bag_path, topic_str)
 					break
 
@@ -479,9 +479,9 @@ class RosbagPlayerWindow(QMainWindow):
 				# 	main_geometry = self.geometry()
 				# 	self.image_window.move(main_geometry.x() + main_geometry.width() + 10, main_geometry.y())
 
-			elif topic_type_str == 'cyclosafe_interfaces/msg/NavSatInfo' and self.gps_map_widget:
+			elif topic_type_str == 'gps_msgs/msg/GPSFix' and self.gps_map_widget:
 				self.gps_map_widget.set_current_position(msg.latitude, msg.longitude)
-				self.gps_speed_label.setText(f"{round(msg.ground_speed, 2)} km/h, {round(msg.altitude, 2)}m, hdop/pdop {round(msg.hdop, 2)}/{round(msg.pdop, 2)}, sats: {msg.actives_sat}")
+				self.gps_speed_label.setText(f"{round(msg.speed * 3.6, 2)} km/h, {round(msg.altitude, 2)}m, hdop/pdop {round(msg.hdop, 2)}/{round(msg.pdop, 2)}, sats: {msg.status.satellites_used}")
 
 		# Update timeline
 		self.timeline_slider.blockSignals(True)

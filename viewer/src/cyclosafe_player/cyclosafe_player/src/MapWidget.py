@@ -132,7 +132,7 @@ class MapWidget(QWidget):
 		while temp_reader.has_next():
 			(topic, data, t) = temp_reader.read_next()
 			if topic == topic_name:
-				msg_type = get_message("cyclosafe_interfaces/msg/NavSatInfo")
+				msg_type = get_message("gps_msgs/msg/GPSFix")
 				msg = deserialize_message(data, msg_type)
 				gps_messages.append((msg, t))
 		# Charger les données dans la carte

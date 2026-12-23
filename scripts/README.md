@@ -322,6 +322,8 @@ https://github.com/ros2/rosbag2?tab=readme-ov-file#rosbag2
 
 Permet d'exporter les données GPS contenues dans un rosbag vers un format gpx.
 
+> L'élévation (`<ele>`) est la hauteur au-dessus de l'ellipsoïde WGS84, telle qu'enregistrée dans le bag, et non l'altitude au-dessus du niveau de la mer habituellement attendue dans un GPX (écart d'environ 45 à 50 m en France métropolitaine).
+
 ## Usage
 
 ~~~
@@ -363,7 +365,7 @@ $ python3 ./gpx_exporter.py -b ~/data/20250513-064355/out/_0.mcap
 
 # bag_converter.py
 
-Utilitaire permettant d'exporter les données d'un rosbag vers des fichiers CSV et d'extraire les images. Supporte les types de messages LaserScan, CompressedImage, Image et NavSatInfo.
+Utilitaire permettant d'exporter les données d'un rosbag vers des fichiers CSV et d'extraire les images. Supporte les types de messages LaserScan, CompressedImage, Image et GPSFix.
 
 ## Usage
 
@@ -408,7 +410,7 @@ $ tree ~/data/20250515-125326/out/export/
 │   └── ...
 ├── images_metadata.csv              # Métadonnées des images
 ├── lidar_scan_LaserScan.csv        # Données LiDAR
-└── gps_NavSatInfo.csv              # Données GPS
+└── gps_GPSFix.csv                  # Données GPS
 ~~~
 
 ## Paramètres
@@ -429,7 +431,7 @@ $ tree ~/data/20250515-125326/out/export/
 
 Le script traite les types de messages suivants :
 - **LaserScan** : exporte les données LiDAR avec les ranges, intensités et métadonnées de scan
-- **NavSatInfo** : exporte les données GPS avec latitude, longitude, altitude et statut
+- **GPSFix** : exporte les données GPS avec latitude, longitude, altitude, statut, vitesse (km/h), direction, hdop/pdop, nombre de satellites et heure GPS
 - **CompressedImage/Image** : extrait les images et génère un fichier de métadonnées associé
 
 Les images sont sauvegardées de manière asynchrone pour optimiser les performances, et le script gère automatiquement les différents formats d'encodage d'images.

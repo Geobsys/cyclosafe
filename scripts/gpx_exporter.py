@@ -20,7 +20,7 @@ from datetime import datetime, timezone
 import logging
 import math
 import rosbag2_py
-from cyclosafe_interfaces.msg import NavSatInfo
+from gps_msgs.msg import GPSFix, GPSStatus
 from rich.logging import RichHandler
 
 FORMAT = "%(message)s"
@@ -133,11 +133,11 @@ def extract_gps_data(bag_path, output_path = None, track_name=None):
 					msg_type = get_message(type_map[topic_name])
 					
 					# Désérialiser le message
-					msg: NavSatInfo = deserialize_message(data, msg_type)
+					msg: GPSFix = deserialize_message(data, msg_type)
 					
 					# Convertir les coordonnées NMEA en décimal
 					try:
-						if msg.status == - 1 or math.isnan(msg.latitude) or math.isnan(msg.longitude):
+						if msg.status.status == GPSStatus.STATUS_NO_FIX or math.isnan(msg.latitude) or math.isnan(msg.longitude):
 							continue
 						
 						# Utiliser l'altitude si disponible, sinon 0

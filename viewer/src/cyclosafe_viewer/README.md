@@ -6,7 +6,7 @@ Package python implémentant plusieurs choses
 
 - la launch description [**viewer.launch.py**](#) permettant de lancer simultanément tous les outils de visualisation à partir de données en directes ou d'un [`rosbag`](../../ROS2.md#bag-ou-rosbag) à revisionner.
 - des noeuds ROS destinés à tourner pendant la visualisation des données :
-  - [**gps_converter.py**](#) : noeud permettant la conversion de `cyclosafe_interfaces/msg/NavSatInfo` en `sensor_msgs/msg/NavSatFix`.
+  - [**gps_converter.py**](#) : noeud permettant la conversion de `gps_msgs/msg/GPSFix` en `sensor_msgs/msg/NavSatFix`.
   - [**range_circle_transform.py**](#) : génère des cercles à partir de `geometry_msgs/msg/Point` pour représenter les `sensor_msgs/msg/Range` publiées.
 - une description [`URDF`](../../ROS2.md#urdf---unified-robot-description-format) incluant les modèles 3D du vélo et des capteurs et permettant de définir les transformations à effectuer entre les différentes [`frames`](../../ROS2.md#frame---repère).
 
@@ -105,7 +105,7 @@ La structure de [**viewer.launch.py**](launch/viewer.launch.py) n'est pas tout �
 
 Les outils cartographiques comme [**rviz_satellite**](../rviz_satellite/README.md) ou [**mapviz**](../mapviz/README.md) attendent de recevoir des `sensor_msgs/msg/NavSatFix`
 
-Les messages publiés par le [**noeud gps**](../../../core/src/cyclosafe/README.md#gpspy) étant de type `cyclosafe_interfaces/msg/NavSatInfo`, il est donc nécessaire de les convertir.
+Les messages publiés par le [**noeud gps**](../../../core/src/cyclosafe/README.md#gpspy) étant de type `gps_msgs/msg/GPSFix`, il est donc nécessaire de les convertir.
 
 Peut également permettre de générer un fichier gpx à la sortie, mais cette fonction a été supplantée par le script [**gpx_exporter**](../../../scripts/README.md#gpx_exporterpy), plus efficace et adapté dans la meesure ou gps_converter.py écrit les traces au fur et à mesure de la lecture dans un fichier.
 
@@ -122,7 +122,7 @@ Reçoit les messages publiés sur le topic `/gps`, les convertit en `sensor_msgs
 
 > **topic_src** : str
 > - défaut: **"/gps"**
-> - topic sur lequel des `cyclosafe_interfaces/msg/NavSatInfo` sont publiés auquel souscrire
+> - topic sur lequel des `gps_msgs/msg/GPSFix` sont publiés auquel souscrire
 
 > **topic** : str
 > - défaut: **"/nav_fix"**

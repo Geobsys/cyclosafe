@@ -115,7 +115,7 @@ class SensorDatas:
 			# if idx != None: self.color = SonarDatas.DEFAULT_COLORS[idx]
 			self.color = SensorDatas.DEFAULT_COLORS[SensorDatas.nbr_instance % len(SensorDatas.DEFAULT_COLORS)]
 		self.datas: List[Tuple[float, float]] = []
-		self.highlight: bool = True if msg_type != "cyclosafe_interfaces/msg/NavSatInfo" else False
+		self.highlight: bool = True if msg_type != "gps_msgs/msg/GPSFix" else False
 		self.msg_type = msg_type
 		SensorDatas.nbr_instance += 1
 
@@ -466,7 +466,7 @@ class SonarGraphWidget(QWidget):
 		# Auto-add sonar topics with default colors
 		for topic, sensor_data in self.sonar_datas.items():
 			self.add_curve(topic, False)
-			if sensor_data.msg_type != "cyclosafe_interfaces/msg/NavSatInfo":
+			if sensor_data.msg_type != "gps_msgs/msg/GPSFix":
 				self.peaks[topic] = detect_peaks(sensor_data.datas, 
 					threshold_drop=3.0,
 					min_duration_sec=0.3, 
@@ -584,7 +584,7 @@ class SonarGraphWidget(QWidget):
 				self.current_peaks[category_name] = None
 				self.update_sonar_info(sonar, "")
 	
-			if self.current_peaks.get(category_name, None) == None and self.sonar_datas[sonar].highlight == True and self.sonar_datas[sonar].msg_type != "cyclosafe_interfaces/msg/NavSatInfo":
+			if self.current_peaks.get(category_name, None) == None and self.sonar_datas[sonar].highlight == True and self.sonar_datas[sonar].msg_type != "gps_msgs/msg/GPSFix":
 				peak_marker = find_peak_in_category(self.marker_categories[category_name], time_seconds, 0.25)
 				if peak_marker:
 					peak_marker.show()
@@ -608,7 +608,7 @@ class SonarGraphWidget(QWidget):
 				self.sonar_datas[topic_str] = SensorDatas(topic_str, topic.msg_type)
 			elif topic.msg_type == "sensor_msgs/msg/LaserScan":
 				self.sonar_datas[topic_str] = SensorDatas(topic_str, topic.msg_type)
-			elif topic.msg_type == "cyclosafe_interfaces/msg/NavSatInfo":
+			elif topic.msg_type == "gps_msgs/msg/GPSFix":
 				self.sonar_datas[f"{topic_str}.gound_speed"] = SensorDatas(f"{topic_str}.gound_speed", topic.msg_type)
 				self.sonar_datas[f"{topic_str}.hdop"] = SensorDatas(f"{topic_str}.hdop", topic.msg_type)
 				self.sonar_datas[f"{topic_str}.pdop"] = SensorDatas(f"{topic_str}.pdop", topic.msg_type)
@@ -620,7 +620,7 @@ class SonarGraphWidget(QWidget):
 		
 		range_msg_class = get_message("sensor_msgs/msg/Range")
 		laser_msg_class = get_message("sensor_msgs/msg/LaserScan")
-		gps_msg_class = get_message("cyclosafe_interfaces/msg/NavSatInfo")
+		gps_msg_class = get_message("gps_msgs/msg/GPSFix")
 		
 		# Open the bag with rosbag2_py
 		reader = rosbag2_py.SequentialReader()
@@ -648,13 +648,13 @@ class SonarGraphWidget(QWidget):
 				average_range = self.emulateRange(msg, laser_scan_angles[tpc]['min'], laser_scan_angles[tpc]['max'])
 				self.sonar_datas[tpc].datas.append((rel_time, average_range))
 
-			elif topic_info.msg_type == "cyclosafe_interfaces/msg/NavSatInfo":
+			elif topic_info.msg_type == "gps_msgs/msg/GPSFix":
 				msg = deserialize_message(raw_data, gps_msg_class)
-				self.sonar_datas[f"{tpc}.gound_speed"].datas.append((rel_time, msg.ground_speed))
+				self.sonar_datas[f"{tpc}.gound_speed"].datas.append((rel_time, msg.speed * 3.6))
 				self.sonar_datas[f"{tpc}.hdop"].datas.append((rel_time, msg.hdop))
 				self.sonar_datas[f"{tpc}.pdop"].datas.append((rel_time, msg.pdop))
 				self.sonar_datas[f"{tpc}.altitude"].datas.append((rel_time, msg.altitude))
-				self.sonar_datas[f"{tpc}.actives_sat"].datas.append((rel_time, msg.actives_sat))
+				self.sonar_datas[f"{tpc}.actives_sat"].datas.append((rel_time, msg.status.satellites_used))
 
 	def emulateRange(self, laser_msg, rad_angle_start, rad_angle_end):
 		"""

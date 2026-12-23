@@ -4,7 +4,7 @@ Package python central du projet.
 
 Contient :
 - l'ensemble des noeuds de capteur écrits en python, à savoir :
-	- [**noeud gps**](#gpspy) publiant des *cyclosafe_interfaces/msg/NavSatInfo*
+	- [**noeud gps**](#gpspy) publiant des *gps_msgs/msg/GPSFix*
 	- [**noeud caméra**](#camera_pipy) publiant des *sensor_msgs/msg/CompressedImage* sur le topic ***
 	- [**noeud d'encryption**](src/cyclosafe/README.md#encryptor) : surveille les rosbag créés dans un dossier donné, les compresse et les encrypte au fur et à mesure qu'ils sont créés.
 - l'implémentation de classes utilisées par des noeuds ou d'autres packages :
@@ -39,14 +39,17 @@ ros2 run cyclosafe [executable] --ros-args -r __ns:=/lidar1
 
 Client **gpsd**. Le port série du GPS est lu exclusivement par gpsd (qui fournit aussi l'heure système via chrony, voir [**services systemd**](../../setup/systemd/README.md#synchronisation-de-lheure-gpsd--chrony)). Le port et le baudrate sont donc définis par `GPS_SERIAL_PORT` et `GPS_BAUDRATE` dans le fichier **.env**, et non par des paramètres du noeud.
 
-Lit les rapports **TPV** et **SKY** de gpsd pour publier les informations suivantes sous forme de *cyclosafe_interfaces/msg/NavSatInfo* sur le topic **/gps**:
+Lit les rapports **TPV** et **SKY** de gpsd pour publier les informations suivantes sous forme de *gps_msgs/msg/GPSFix* sur le topic **/gps**:
 
-- **status** : `STATUS_FIX` si fix 2D/3D, `STATUS_NO_FIX` sinon. **service** indique les constellations des satellites utilisés (GPS, GLONASS, Galileo, BeiDou)
+- **status** : `STATUS_FIX` si fix 2D/3D, `STATUS_NO_FIX` sinon. Contient également les satellites visibles et utilisés
 - **latitude/longitude**: en format décimal (NaN sans fix)
-- **altitude**: en mètres, au-dessus du niveau moyen de la mer (comme le champ altitude de la trame GGA)
-- **hdop/pdop**
-- **ground_speed**: en kilomètres/h
-- **actives_sat**: nombre de satellites utilisés pour le fix
+- **altitude**: hauteur en mètres au-dessus de l'ellipsoïde WGS84 (NaN sans fix 3D)
+- **hdop/pdop** (0 si inconnu)
+- **speed**: en mètres/s
+- **track**: direction en degrés par rapport au nord
+- **climb**: vitesse verticale en mètres/s
+- **err_horz/err_vert/err_speed**: incertitudes estimées par gpsd
+- **time**: heure GPS, en secondes depuis l'epoch (0 si inconnue). L'écart avec **header.stamp** (heure système) permet de corriger l'heure d'un enregistrement démarré avant la synchronisation. Il inclut le délai de transmission du port série
 
 Un message est publié à chaque rapport **TPV** reçu : la fréquence est celle du module GPS. Si le GPS ne répond plus, rien n'est publié.
 
@@ -55,7 +58,7 @@ Si gpsd n'est pas joignable ou si la connexion est perdue, une nouvelle tentativ
 **Détail de l'interface** :
 
 ~~~
-ros2 interface show cyclosafe_interfaces/msg/NavSatInfo
+ros2 interface show gps_msgs/msg/GPSFix
 ~~~
 
 ### Paramètres

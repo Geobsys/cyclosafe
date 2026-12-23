@@ -16,7 +16,7 @@
 ROS Bag Data Exporter
 
 This script exports data from ROS bags to CSV files and extracts images.
-Supports LaserScan, CompressedImage, and NavSatInfo message types.
+Supports LaserScan, CompressedImage, and GPSFix message types.
 """
 
 import os
@@ -191,15 +191,16 @@ class RosBagExporter:
 			logger.error(f"Error exporting LaserScan: {e}")
 			self.stats["errors"] += 1
 			
-	def export_nav_sat_info(self, msg, timestamp_sec: float, topic_name: str):
-		"""Export NavSatInfo message to CSV."""
+	def export_gps_fix(self, msg, timestamp_sec: float, topic_name: str):
+		"""Export GPSFix message to CSV."""
 		try:
 			headers = [
 				'header_timestamp_sec', 'datetime', 'message_type', 'latitude', 'longitude',
-				'altitude', 'status', 'service', 'frame_id'
+				'altitude', 'status', 'frame_id', 'speed_kmh', 'track', 'hdop', 'pdop',
+				'satellites_used', 'gps_time_sec'
 			]
 			
-			writer = self.get_csv_writer(topic_name, 'NavSatInfo', headers)
+			writer = self.get_csv_writer(topic_name, 'GPSFix', headers)
 			
 			# Convert header timestamp
 			header_timestamp_sec = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
@@ -207,20 +208,25 @@ class RosBagExporter:
 			row = [
 				header_timestamp_sec,
 				self.timestamp_to_datetime(timestamp_sec),
-				'NavSatInfo',
+				'GPSFix',
 				msg.latitude,
 				msg.longitude,
 				msg.altitude,
 				msg.status.status,
-				msg.status.service,
 				msg.header.frame_id,
+				msg.speed * 3.6,
+				msg.track,
+				msg.hdop,
+				msg.pdop,
+				msg.status.satellites_used,
+				msg.time,
 			]
 			
 			writer.writerow(row)
 			self.stats["gps_messages"] += 1
 			
 		except Exception as e:
-			logger.error(f"Error exporting NavSatInfo: {e}")
+			logger.error(f"Error exporting GPSFix: {e}")
 			self.stats["errors"] += 1
 			
 	def export_compressed_image(self, msg, msg_type, timestamp_sec: float):
@@ -305,7 +311,7 @@ class RosBagExporter:
 		total_message = sum(
 			topic.message_count
 			for topic in topics_infos
-			if topic.topic_metadata.type in ['sensor_msgs/msg/LaserScan', 'sensor_msgs/msg/CompressedImage', 'sensor_msgs/msg/Image', 'cyclosafe_interfaces/msg/NavSatInfo']
+			if topic.topic_metadata.type in ['sensor_msgs/msg/LaserScan', 'sensor_msgs/msg/CompressedImage', 'sensor_msgs/msg/Image', 'gps_msgs/msg/GPSFix']
 		)
 		type_map = {topic.name: topic.type for topic in topic_types}
 		logger.info(f"Found {len(type_map)} topics and {total_message} messages")
@@ -332,8 +338,8 @@ class RosBagExporter:
 					# Export based on message type
 					if 'LaserScan' in msg_type:
 						self.export_laser_scan(msg, self.get_message_time(msg, timestamp_sec), topic_name)
-					elif 'NavSatInfo' in msg_type:
-						self.export_nav_sat_info(msg, self.get_message_time(msg, timestamp_sec), topic_name)
+					elif 'GPSFix' in msg_type:
+						self.export_gps_fix(msg, self.get_message_time(msg, timestamp_sec), topic_name)
 					elif 'Image' in msg_type:
 						self.export_compressed_image(msg, msg_type, self.get_message_time(msg, timestamp_sec))
 						

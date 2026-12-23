@@ -11,12 +11,12 @@
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
 import threading, time
+from datetime import datetime
 import rclpy
 from rclpy.node import Node
 from rclpy.executors import ExternalShutdownException
 from rcl_interfaces.msg import ParameterDescriptor
-from cyclosafe_interfaces.msg import NavSatInfo
-from sensor_msgs.msg import NavSatStatus
+from gps_msgs.msg import GPSFix, GPSStatus
 import gps, gps.client
 
 """
@@ -25,15 +25,8 @@ This node is a gpsd client: it reads the TPV (position, speed) and SKY (satellit
 A message is published each time a TPV is received.
 
 TPV.mode: 0 = unknown, 1 = no fix, 2 = 2D fix, 3 = 3D fix
-SKY.satellites[].gnssid: 0 = GPS, 1 = SBAS, 2 = Galileo, 3 = BeiDou, 5 = QZSS, 6 = GLONASS
+GPSFix: NaN = unknown, except for the DOP and the GPS time (0 = unknown)
 """
-
-GNSSID_TO_SERVICE = {
-	0: NavSatStatus.SERVICE_GPS,
-	2: NavSatStatus.SERVICE_GALILEO,
-	3: NavSatStatus.SERVICE_COMPASS,
-	6: NavSatStatus.SERVICE_GLONASS,
-}
 
 RETRY_PERIOD = 10.0
 
@@ -46,25 +39,16 @@ class GPSPublisher(Node):
 		self.declare_parameter('start_time', 0.0, ParameterDescriptor(description="Time to be used as the beginning of the simulation. Float value of seconds since epoch."))
 		self.host = self.get_parameter('host').get_parameter_value().string_value
 		self.gpsd_port = self.get_parameter('gpsd_port').get_parameter_value().string_value
-		self.status = NavSatStatus()
 
 		self.reset()
-		self.pub = self.create_publisher(NavSatInfo, 'gps', 10)
+		self.pub = self.create_publisher(GPSFix, 'gps', 10)
 		threading.Thread(target=self.read_loop, daemon=True).start()
 
 	def reset(self):
-		self.clear_fix()
-		self.hdop = float('NaN')
-		self.pdop = float('NaN')
-		self.active_sat = 0
-		self.status.service = 0
-
-	def clear_fix(self):
-		self.status.status = NavSatStatus.STATUS_NO_FIX
-		self.latitude = float('NaN')
-		self.longitude = float('NaN')
-		self.altitude = float('NaN')
-		self.ground_speed = float('NaN') # km/h
+		"""Forget the satellites, received separately from the position"""
+		self.sky = GPSStatus()
+		self.hdop = 0.0
+		self.pdop = 0.0
 
 	def read_loop(self):
 		"""Runs in its own thread: blocks until gpsd sends a report. Nothing is published
@@ -106,47 +90,59 @@ class GPSPublisher(Node):
 	def parse(self, report):
 		report_class = report.get('class')
 		if report_class == 'TPV':
-			if report.get('mode', 0) >= 2:
-				self.status.status = NavSatStatus.STATUS_FIX
-				self.latitude = report.get('lat', float('NaN'))
-				self.longitude = report.get('lon', float('NaN'))
-				self.altitude = report.get('altMSL', report.get('alt', float('NaN')))
-				speed = report.get('speed') # m/s
-				self.ground_speed = speed * 3.6 if speed is not None else float('NaN')
-			else:
-				self.clear_fix()
-			self.publish()
+			self.publish(report)
 		elif report_class == 'SKY':
-			# gpsd may send partial SKY reports: only update the fields present
-			if 'hdop' in report:
-				self.hdop = report['hdop']
-			if 'pdop' in report:
-				self.pdop = report['pdop']
-			satellites = report.get('satellites')
-			if satellites is not None:
-				used = [sat for sat in satellites if sat.get('used')]
-				self.active_sat = len(used)
-				self.status.service = 0
-				for sat in used:
-					self.status.service |= GNSSID_TO_SERVICE.get(sat.get('gnssid'), 0)
-			elif 'uSat' in report:
-				self.active_sat = report['uSat']
+			self.parse_sky(report)
 
-	def publish(self):
-		msg = NavSatInfo(
-			latitude=self.latitude, longitude = self.longitude, altitude = self.altitude,
-			hdop = self.hdop, pdop = self.pdop,
-			ground_speed = self.ground_speed, actives_sat = self.active_sat, status = self.status
-		)
+	def parse_sky(self, report):
+		# gpsd may send partial SKY reports: only update the fields present
+		self.hdop = report.get('hdop', self.hdop)
+		self.pdop = report.get('pdop', self.pdop)
+		satellites = report.get('satellites')
+		if satellites is not None:
+			used = [sat for sat in satellites if sat.get('used')]
+			self.sky = GPSStatus(
+				satellites_used = len(used),
+				satellite_used_prn = [sat['PRN'] for sat in used],
+				satellites_visible = len(satellites),
+				satellite_visible_prn = [sat['PRN'] for sat in satellites],
+				satellite_visible_z = [round(sat.get('el', 0)) for sat in satellites],
+				satellite_visible_azimuth = [round(sat.get('az', 0)) for sat in satellites],
+				satellite_visible_snr = [round(sat.get('ss', 0)) for sat in satellites],
+			)
+		elif 'uSat' in report:
+			self.sky.satellites_used = report['uSat']
+
+	def publish(self, report):
+		nan = float('NaN')
+		msg = GPSFix(status = self.sky, hdop = self.hdop, pdop = self.pdop)
 		msg.header.stamp = self.get_clock().now().to_msg()
+		msg.status.header = msg.header
+		if report.get('mode', 0) >= 2:
+			msg.status.status = GPSStatus.STATUS_FIX
+			fix = report
+		else:
+			# Do not use the values sent without a fix
+			msg.status.status = GPSStatus.STATUS_NO_FIX
+			fix = {}
+		msg.latitude = fix.get('lat', nan)
+		msg.longitude = fix.get('lon', nan)
+		# Height above the WGS84 ellipsoid, like the ROS 2 gpsd_client. No fallback
+		# on altMSL/alt: it would mix two references
+		msg.altitude = fix.get('altHAE', nan)
+		msg.speed = fix.get('speed', nan)
+		msg.track = fix.get('track', nan)
+		msg.climb = fix.get('climb', nan)
+		msg.err_horz = fix.get('eph', nan)
+		msg.err_vert = fix.get('epv', nan)
+		msg.err_speed = fix.get('eps', nan)
+		# Compared to header.stamp, makes it possible to correct the clock of a record which
+		# started before the time synchronisation
+		if fix.get('time'):
+			msg.time = datetime.fromisoformat(fix.get('time')).timestamp()
 		self.get_logger().debug(
-			f"lat={msg.latitude},\
-lon={msg.longitude},\
-alt={self.altitude},\
-speed={self.ground_speed},\
-actives={self.active_sat},\
-hdop={self.hdop},\
-pdop={self.pdop}")
+			f"lat={msg.latitude}, lon={msg.longitude}, alt={msg.altitude}, speed={msg.speed}, "
+			f"used={msg.status.satellites_used}, hdop={msg.hdop}, pdop={msg.pdop}")
 		self.pub.publish(msg)
 
 
