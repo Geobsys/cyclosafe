@@ -49,6 +49,18 @@ if [ $DISK_USAGE -lt $LOW_STORAGE_TRESHOLD ]; then
 else
 	log "INFO" "Storage OK ($DISK_USAGE MB available). Recording enabled"
 fi
+
+# Without CYCLOSAFE_CONFIG, the launch description uses its own config.py
+CONFIG_OPTION=()
+if [ -n "$CYCLOSAFE_CONFIG" ]; then
+	if ! [ -f "$CYCLOSAFE_CONFIG" ]; then
+		log "ERROR" "CYCLOSAFE_CONFIG not found: $CYCLOSAFE_CONFIG"
+		exit 1
+	fi
+	CONFIG_OPTION=("config:=$CYCLOSAFE_CONFIG")
+fi
+log "INFO" "Sensors config: ${CYCLOSAFE_CONFIG:-default}"
+
 # Gestionnaire de signal SIGINT
 cleanup() {
 	log "INFO" "Stopped via SIGINT"
@@ -67,7 +79,7 @@ trap cleanup SIGINT
 
 # Bash makes background commands ignore SIGINT: without --default-signal, the recorder would
 # never be asked to stop, and would be killed before closing the bag
-env --default-signal=INT ros2 launch cyclosafe cyclosafe.launch.py record:=$RECORD_OPTION encrypt:=$ENCRYPT_OPTION &
+env --default-signal=INT ros2 launch cyclosafe cyclosafe.launch.py record:=$RECORD_OPTION encrypt:=$ENCRYPT_OPTION "${CONFIG_OPTION[@]}" &
 
 LAUNCH_PID=$!
 CHECK_INTERVAL=2

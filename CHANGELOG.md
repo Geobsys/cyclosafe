@@ -36,6 +36,7 @@
 - gps node: an unexpected report from gpsd is ignored, instead of reconnecting after 10s
 - Sensor: a ColorRGBA `color`, or `port=None` without `port_hint`, no longer raise an AttributeError
 - the `frame_id` of the GPS and camera messages is set to `gps` and `camera`, instead of being empty
+- .env: added `$CYCLOSAFE_CONFIG`, path to the sensors config used by cyclosafed.service instead of the default config.py
 
 ### Removed
 

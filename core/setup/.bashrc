@@ -13,6 +13,7 @@ echo "low storage treshold: $LOW_STORAGE_TRESHOLD MB"
 echo "public key path: $PUBLIC_KEY_PATH"
 echo "encryption: $ENCRYPTION"
 echo "expected nodes: $EXPECTED_NODES"
+echo "sensors config: ${CYCLOSAFE_CONFIG:-default}"
 
 export CYCLOSAFE_RECORD=$CYCLOSAFE_RECORD
 export PUBLIC_KEY_PATH=$PUBLIC_KEY_PATH

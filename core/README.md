@@ -46,7 +46,7 @@ Au premier démarrage de la carte sur un raspberry, la partition du système est
 
 Une fois la carte SD flashée et montée (généralement `/media/$USER/rootfs`), le fichier `/media/$USER/rootfs/home/cyclosafe/cyclosafe/core/setup/.env` peut être modifié pour configurer [les différentes variables d'environnement](setup/README.md#env).
 
-Les [paramètres des noeuds ROS](src/cyclosafe/README.md#cyclosafe-package) tels que la fréquence de la caméra et sa résolution peuvent être configurés dans `/media/$USER/rootfs/home/cyclosafe/cyclosafe/core/src/cyclosafe/launch/config.py`.
+Les [paramètres des noeuds ROS](src/cyclosafe/README.md#cyclosafe-package) tels que la fréquence de la caméra et sa résolution peuvent être configurés dans `/media/$USER/rootfs/home/cyclosafe/cyclosafe/core/src/cyclosafe/launch/config.py`. Pour utiliser un autre fichier, voir **CYCLOSAFE_CONFIG** dans le [**.env**](setup/README.md#env).
 
 ## Installation (sans l'image du firmware)
 
