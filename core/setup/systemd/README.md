@@ -1,16 +1,16 @@
 # Services systemd
 
-Ce dossier contient des templates de configuration pour les différents services utilisés par cyclosafe.
+Ce dossier contient les fichiers des différents services utilisés par cyclosafe.
 
-**Important**: pour une installation vierge, préférez l'utilisation du script setup_services.sh qui ajuste plus finement les paramètres en fonction des varaibles d'environnement configurées. Les fichiers de configuration seront automatiquement créés et installés.
+**Important** : ne pas copier ces fichiers à la main. Ils contiennent des marqueurs (`@USERNAME@`, `@ENV_FILE@`, `@CYCLOSAFE_RECORD@`), remplacés par `setup_services.sh` avec les valeurs du fichier .env lors de l'installation dans ***/etc/systemd/system/***.
 
 Ces services utilisent à chaque démarrage le fichier d'environnement .env du workspace de cyclosafe.
 
-> Une fois configurés, chacun peut-être personnalisé au chemin suivant: ***/etc/systemd/system/[nom_du_service.service]***
-> 
-> Pour prendre en compte une modification:
-> 
-> sudo systemctl daemon-reload
+> Après une modification d'un de ces fichiers ou de `CYCLOSAFE_RECORD`, relancer `./setup_services.sh` puis redémarrer le raspberry.
+>
+> `setup_services.sh` remplace les services installés : ne pas les modifier directement. Pour personnaliser un service sur un seul raspberry, utiliser une surcharge, qui est conservée :
+>
+> sudo systemctl edit [nom_du_service.service]
 >
 > sudo systemctl restart [nom_du_service.service]
 
@@ -41,7 +41,7 @@ Lors d'une fermeture brutale causée par un timeout de la procédure d'arrêt (d
 
 ### Valeurs paramètrables
 
-**CYCLOSAFE_RECORD** : définit le répertoire où les enregistrements sont sauvegardés. S'il se trouve sur une partition déclarée dans ***/etc/fstab***, **cyclosafed.service** et **cyclosafe-encryptor.service** ne démarrent pas tant qu'elle n'est pas montée (`RequiresMountsFor`). Le chemin est écrit dans les services à leur installation : les réinstaller s'il change.
+**CYCLOSAFE_RECORD** : définit le répertoire où les enregistrements sont sauvegardés. S'il se trouve sur une partition déclarée dans ***/etc/fstab***, **cyclosafed.service** et **cyclosafe-encryptor.service** ne démarrent pas tant qu'elle n'est pas montée (`RequiresMountsFor`). Le chemin est écrit dans les services à leur installation : relancer `setup_services.sh` s'il change.
 
 ## gpiod.service
 

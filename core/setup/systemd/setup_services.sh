@@ -31,92 +31,38 @@ source $env_file
 
 SCRIPTS_PATH="$CYCLOSAFE_WORKSPACE/scripts"
 
-if ! [ -f /etc/systemd/system/cyclosafed.service ]; then
-  info "Installing cyclosafed service"
-  # Créer le fichier service
-cat << EOF | sudo tee /etc/systemd/system/cyclosafed.service
-[Unit]
-Description=cyclosafe daemon
-After=gpiod.service gpsd.service chrony.service
-Requires=gpiod.service
-Wants=gpsd.service chrony.service
-# Do not start if the partition of the records is declared in fstab but can't be mounted
-RequiresMountsFor=$CYCLOSAFE_RECORD
-StartLimitIntervalSec=0
+# Escape the characters which are special in the replacement part of sed
+function sed_escape() {
+  printf '%s' "$1" | sed 's/[&|\\]/\\&/g'
+}
 
-[Service]
-Type=simple
-User=$USERNAME
-Restart=on-failure
-RestartSec=10
-EnvironmentFile=$env_file
-ExecStartPre=-/usr/bin/chronyc waitsync 12 0.1
-TimeoutStartSec=150
-ExecStart=/bin/bash -c "source \$SCRIPTS_PATH/launch_wrapper.sh"
-# Maximum time to close the last bag, then the service is killed
-TimeoutStopSec=30
-KillMode=mixed
-KillSignal=SIGINT
-RestartKillSignal=SIGINT
-SendSIGKILL=yes
-KillMode=control-group
+# Fill the @MARKERS@ of a unit file of this directory and install it, replacing the installed one.
+# Local changes must be made with "systemctl edit", which are kept in a separate file.
+function install_service() {
+  local content
+  info "Installing $1"
+  content=$(sed \
+    -e "s|@USERNAME@|$(sed_escape "$USERNAME")|g" \
+    -e "s|@ENV_FILE@|$(sed_escape "$env_file")|g" \
+    -e "s|@CYCLOSAFE_RECORD@|$(sed_escape "$CYCLOSAFE_RECORD")|g" \
+    "$parent_path/$1") || return 1
+  printf '%s\n' "$content" | sudo tee "/etc/systemd/system/$1" > /dev/null
+}
 
-[Install]
-WantedBy=multi-user.target
-EOF
-fi
+# These values are written in the unit files
+for name in CYCLOSAFE_WORKSPACE CYCLOSAFE_RECORD; do
+  if [ -z "${!name}" ]; then
+    error "$name is not defined in $env_file"
+    exit 1
+  fi
+done
 
-if ! [ -f /etc/systemd/system/gpiod.service ]; then
-  info "Installing gpiod service"
-  # Créer le fichier service
-cat << EOF | sudo tee /etc/systemd/system/gpiod.service
-[Unit]
-Description=gpio daemon controlling screen, button press and battery monitoring
-StartLimitIntervalSec=0
-
-[Service]
-Type=simple
-User=root
-Restart=on-failure
-RestartSec=2
-EnvironmentFile=$env_file
-ExecStart=/bin/bash -c "source \$SCRIPTS_PATH/gpio.sh"
-TimeoutStopSec=1
-KillMode=mixed
-KillSignal=SIGKILL
-SendSIGKILL=yes
-
-[Install]
-WantedBy=multi-user.target
-EOF
-fi
-
-if ! [ -f /etc/systemd/system/cyclosafe-encryptor.service ]; then
-  info "Installing cyclosafe-encryptor service"
-cat << EOF | sudo tee /etc/systemd/system/cyclosafe-encryptor.service
-[Unit]
-Description=cyclosafe bags encryption
-# Services are stopped in reverse order: the last bag is closed before the final pass
-Before=cyclosafed.service
-# Do not start if the partition of the records is declared in fstab but can't be mounted
-RequiresMountsFor=$CYCLOSAFE_RECORD
-StartLimitIntervalSec=0
-
-[Service]
-Type=simple
-User=$USERNAME
-Nice=10
-Restart=on-failure
-RestartSec=10
-EnvironmentFile=$env_file
-ExecStart=/bin/bash -c "exec python3 \$SCRIPTS_PATH/encryptor.py"
-TimeoutStopSec=60
-KillMode=mixed
-
-[Install]
-WantedBy=multi-user.target
-EOF
-fi
+for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service; do
+  if ! install_service "$service"; then
+    error "Failed to install $service"
+    exit 1
+  fi
+done
 
 if ! command -v age > /dev/null; then
   warning_or_fail "age is not installed, the records will not be encrypted. Use: sudo apt install age"
@@ -163,6 +109,7 @@ if [ "$START_SERVICES" = "1" ]; then
   sudo systemctl restart gpsd.service chrony.service cyclosafe-encryptor.service
   sudo systemctl start gpiod.service
   info "Services started"
+  info "If gpiod or cyclosafed were already running, reboot to apply all the changes made to them"
 else
   info "The services will start at the next boot"
 fi

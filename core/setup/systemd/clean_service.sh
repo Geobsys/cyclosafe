@@ -5,11 +5,13 @@ if [ "$EUID" -ne 0 ]; then
   exit 1
 fi
 
-sudo rm /etc/systemd/system/cyclosafed.service
-sudo rm /etc/systemd/system/gpiod.service
-sudo rm /etc/systemd/system/cyclosafe-encryptor.service
+# cyclosafe-firstboot is only installed in an SD card image
+for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service cyclosafe-firstboot.service; do
+  [ -f "/etc/systemd/system/$service" ] || continue
+  # The unit file is needed to stop and disable the service
+  systemctl disable --now "$service"
+  rm "/etc/systemd/system/$service"
+done
 
-systemctl stop cyclosafed.service gpiod.service cyclosafe-encryptor.service
-systemctl disable cyclosafed.service gpiod.service cyclosafe-encryptor.service
 systemctl daemon-reload
 systemctl reset-failed

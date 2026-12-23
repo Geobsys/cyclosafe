@@ -13,6 +13,7 @@
 
 - ROS is installed with the `ros-base` variant instead of `desktop`
 - install.sh runs in a single pass, the reboot is only needed at the end
+- setup_services.sh installs the unit files of `core/setup/systemd` instead of its own copies, and replaces the installed ones. Local changes must be made with `systemctl edit`
 - **ENCRYPTION**
   - bags are now encrypted with [age](https://age-encryption.org), by the new cyclosafe-encryptor.service instead of a ROS node
   - unencrypted bags left by a power cut are encrypted after the next boot

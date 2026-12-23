@@ -85,7 +85,7 @@ Basé sur ce repo : https://github.com/Ar-Ray-code/rpi-bullseye-ros2
 
 ### systemd/setup_services.sh
 
-Teste la présence des services cyclosafed et gpiod, et les configure puis les active si nécessaire. Configure également gpsd et chrony pour la synchronisation de l'heure par GPS (voir [**la page dédiée aux services**](systemd/README.md#synchronisation-de-lheure-gpsd--chrony)).
+Installe les services cyclosafed, gpiod et cyclosafe-encryptor à partir des fichiers du dossier **systemd**, en remplaçant ceux déjà installés, puis les active (sauf cyclosafed, à activer manuellement). Configure également gpsd et chrony pour la synchronisation de l'heure par GPS (voir [**la page dédiée aux services**](systemd/README.md#synchronisation-de-lheure-gpsd--chrony)).
 
 Voir [**la page dédiée aux services**](systemd/README) pour plus d'info.
 

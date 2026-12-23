@@ -3,16 +3,16 @@ Description=cyclosafe bags encryption
 # Services are stopped in reverse order: the last bag is closed before the final pass
 Before=cyclosafed.service
 # Do not start if the partition of the records is declared in fstab but can't be mounted
-RequiresMountsFor=/home/cyclosafe/data
+RequiresMountsFor=@CYCLOSAFE_RECORD@
 StartLimitIntervalSec=0
 
 [Service]
 Type=simple
-User=cyclosafe
+User=@USERNAME@
 Nice=10
 Restart=on-failure
 RestartSec=10
-EnvironmentFile=/home/cyclosafe/cyclosafe/core/setup/.env
+EnvironmentFile=@ENV_FILE@
 ExecStart=/bin/bash -c "exec python3 $SCRIPTS_PATH/encryptor.py"
 TimeoutStopSec=60
 KillMode=mixed
