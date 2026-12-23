@@ -69,51 +69,28 @@ trap cleanup SIGINT
 ros2 launch cyclosafe cyclosafe.launch.py record:=$RECORD_OPTION encrypt:=$ENCRYPT_OPTION &
 
 LAUNCH_PID=$!
-CHECK_INTERVAL=30
-
-# Only these nodes trigger a full restart. Sensor nodes are respawned one by one by
-# the launch description: a dead sensor must not interrupt the others.
-REQUIRED_NODES=()
-if [ "$RECORD_OPTION" = "true" ]; then
-	REQUIRED_NODES+=("/rosbag2_recorder")
-	if [ "$ENCRYPT_OPTION" = "true" ]; then
-		REQUIRED_NODES+=("/bag_crypto_node")
-	fi
-fi
-
-# Print the required nodes missing from the given node list
-missing_nodes() {
-	local node
-	for node in "${REQUIRED_NODES[@]}"; do
-		grep -qxF -- "$node" <<< "$1" || echo "$node"
-	done
-}
+CHECK_INTERVAL=2
+NODES_CHECK_INTERVAL=30
 
 LAST_COUNT=""
 
-check_nodes() {
-	local nodes missing count
+# Only logs, when the number of nodes changes. Sensor nodes are respawned one by one by the
+# launch description, which stops if the recorder or the encryptor exits.
+log_nodes() {
+	local nodes count
 
-	nodes=$(ros2 node list || true)
-	missing=$(missing_nodes "$nodes")
-	if [ -n "$missing" ]; then
-		# Check twice, discovery may be temporarily incomplete
-		sleep 1
-		nodes=$(ros2 node list || true)
-		missing=$(missing_nodes "$nodes")
+	if ! nodes=$(timeout -k 2 10 ros2 node list); then
+		if [ "$LAST_COUNT" != "unknown" ]; then
+			log "WARNING" "Unable to list the running nodes"
+		fi
+		LAST_COUNT="unknown"
+		return 0
 	fi
 
-	if [ -n "$missing" ]; then
-		log "WARNING" "Required nodes not found: $(echo $missing). Restarting..."
-		kill -SIGINT $LAUNCH_PID 2>/dev/null || true
-		exit 1
-	fi
-
-	# Missing sensors are only logged, when the count changes
 	count=$(grep -c '^/' <<< "$nodes" || true)
 	if [ "$count" != "$LAST_COUNT" ]; then
 		if [ "$count" -lt "$EXPECTED_NODES" ]; then
-			log "WARNING" "Only $count/$EXPECTED_NODES nodes running, at least one sensor is down: $(echo $nodes)"
+			log "WARNING" "Only $count/$EXPECTED_NODES nodes found: $(echo $nodes)"
 		elif [ -n "$LAST_COUNT" ]; then
 			log "INFO" "$count/$EXPECTED_NODES nodes running"
 		fi
@@ -123,12 +100,17 @@ check_nodes() {
 
 # Boucle de vérification tant que ros2 launch est en vie
 log "INFO" "Cyclosafe launch config running (record=$RECORD_OPTION, expected nodes=$EXPECTED_NODES)"
+LAST_NODES_CHECK=$SECONDS
 while kill -0 $LAUNCH_PID 2>/dev/null; do
 	sleep "$CHECK_INTERVAL"
-	check_nodes
+	if [ $((SECONDS - LAST_NODES_CHECK)) -ge $NODES_CHECK_INTERVAL ]; then
+		log_nodes
+		LAST_NODES_CHECK=$SECONDS
+	fi
 done
 
-# A requested stop goes through cleanup(): getting here means ros2 launch died
+# A requested stop goes through cleanup(): getting here means ros2 launch died, or stopped
+# because the recorder or the encryptor exited. The service is restarted by systemd.
 wait $LAUNCH_PID || true
 log "ERROR" "ros2 launch stopped unexpectedly"
 exit 1

@@ -13,7 +13,7 @@
 
 from launch import LaunchDescription
 from ament_index_python.packages import get_package_share_directory
-from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironmentVariable, ExecuteProcess, TimerAction
+from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironmentVariable, ExecuteProcess, TimerAction, Shutdown
 from launch_ros.actions import Node
 from launch.substitutions import TextSubstitution, LaunchConfiguration
 import time
@@ -99,7 +99,9 @@ def launch_setup(context):
                 ExecuteProcess(
                     cmd=['ros2', 'bag', 'record', '-a', '-b', '50000000', '-o', os.path.join(path, "bag")] if encrypt
                         else ['ros2', 'bag', 'record', '-a', '-b', '50000000', '--compression-mode', 'file', '--compression-format', 'zstd', '-o', os.path.join(path, "bag")],
-                    output='screen'
+                    output='screen',
+                    # Never keep running without recording: everything is restarted by systemd
+                    on_exit=Shutdown(reason='the recorder exited')
                 )
         ])
         if encrypt:
@@ -112,6 +114,7 @@ def launch_setup(context):
                             'watch_dir': os.path.join(path, "bag"),
                             'delete_raw_bag': True
                         }],
+                        on_exit=Shutdown(reason='the encryptor exited'),
                         # arguments=['--ros-args', '--log-level', 'debug'],
                     )])])
     for sensor in sensors_list:
