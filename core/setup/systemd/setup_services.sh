@@ -88,6 +88,12 @@ sudo cp $parent_path/../chrony/cyclosafe-gps.conf /etc/chrony/conf.d/cyclosafe-g
 # No RTC: allow chrony to step the clock at any time if the offset exceeds 1s
 sudo sed -i 's/^makestep .*/makestep 1 -1/' /etc/chrony/chrony.conf
 
+# No RTC: start from the time of the last shutdown until the GPS gives the right one. The package
+# enables its own units.
+if ! sudo apt-get install -y fake-hwclock; then
+  warning_or_fail "Failed to install fake-hwclock, records made without a GPS fix may be wrongly dated and out of order"
+fi
+
 services=(gpsd.service chrony.service gpiod.service cyclosafe-encryptor.service)
 
 if [ "$IMAGE_BUILD" = "1" ]; then

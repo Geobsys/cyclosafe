@@ -102,7 +102,7 @@ sudo wdctl                              # état du watchdog matériel
 
 ## Synchronisation de l'heure (gpsd + chrony)
 
-Le raspberry n'ayant pas de RTC, l'heure système au démarrage est celle du dernier arrêt (`fake-hwclock`). Elle est corrigée à partir du GPS par deux services système (paquets Debian), configurés par `setup_services.sh` :
+Le raspberry n'ayant pas de RTC, l'heure système au démarrage est celle du dernier arrêt (`fake-hwclock`, installé par `setup_services.sh`). Elle est corrigée à partir du GPS par deux services système (paquets Debian), configurés par `setup_services.sh` :
 
 - **gpsd.service** : seul processus lisant le port série du GPS (`GPS_SERIAL_PORT`, `GPS_BAUDRATE`). Configuration dans ***/etc/default/gpsd*** (`-n` : lecture sans attendre de client, `-b` : lecture seule, la configuration du module GPS n'est jamais modifiée). Il transmet l'heure à chrony et les positions au [**noeud gps**](../../src/cyclosafe/README.md#gpspy).
 - **chrony.service** : discipline l'horloge système. Configuration dans ***/etc/chrony/conf.d/cyclosafe-gps.conf*** (copie de [**chrony/cyclosafe-gps.conf**](../chrony/cyclosafe-gps.conf)) :
