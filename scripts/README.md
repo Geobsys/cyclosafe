@@ -1,11 +1,9 @@
 Contient des scripts et utilitaires destinés à faciliter la récupération des données.
 
-- [sd\_flash.sh](#sd_flashsh)
-  - [Usage](#usage)
   - [Personnaliser l'environnement et les paramètres de mesure](#personnaliser-lenvironnement-et-les-paramètres-de-mesure)
 - [import\_recordings.py](#import_recordingspy)
   - [Dépendance](#dépendance)
-  - [Usage](#usage-1)
+  - [Usage](#usage)
   - [Exemple](#exemple)
     - [Exporter en lisant directement la carte SD](#exporter-en-lisant-directement-la-carte-sd)
     - [Exporter en SSH](#exporter-en-ssh)
@@ -14,29 +12,15 @@ Contient des scripts et utilitaires destinés à faciliter la récupération des
   - [Procédure normale](#procédure-normale)
   - [Paramètres](#paramètres-1)
 - [gpx\_exporter.py](#gpx_exporterpy)
-  - [Usage](#usage-2)
+  - [Usage](#usage-1)
   - [Exemple](#exemple-1)
   - [Paramètres](#paramètres-2)
 - [bag\_converter.py](#bag_converterpy)
-  - [Usage](#usage-3)
+  - [Usage](#usage-2)
   - [Exemple](#exemple-2)
   - [Paramètres](#paramètres-3)
 - [Déchiffrement](#déchiffrement)
 - [Diagramme UML du projet (section cyclosafe/scripts)](#diagramme-uml-du-projet-section-cyclosafescripts)
-
-# sd_flash.sh
-
-Script interactif automatisant le flash du firmware cyclosafe vers une carte SD.
-- Décompresse l'image tout en la flashant
-- Calcul de la taille restante disponible sur la carte SD et estime le nombre d'heure d'enregistrement correspondant
-- Ejecte la carte SD
-
-## Usage
-
-~~~
-# Remplacer /dev/sdX par le device auquel correspond la carte SD
-sudo ./sd_flash.sh ./cyclosafe_firmware.img.xz /dev/sdX
-~~~
 
 ## Personnaliser l'environnement et les paramètres de mesure
 

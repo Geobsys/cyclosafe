@@ -37,7 +37,7 @@ xz -dc cyclosafe_firmware.img.xz | sudo dd of=/dev/sdX bs=4M status=progress && 
 - `&& sync` : vérifie que tout a bien été écrit sur le disque
 - `&& sudo eject /dev/sdX` : ejecte la carte SD qui peut désormais être arrachée.
 
-Le script [**sd_flash.sh**](../scripts/README.md#sd_flashsh) fait la même chose en demandant une confirmation avant d'effacer la carte.
+Il est aussi possible d'utiliser [**Raspberry Pi Imager**](https://www.raspberrypi.com/software/) (Linux, macOS et Windows), qui vérifie la carte après l'écriture : choisir l'image personnalisée `cyclosafe_firmware.img.xz`, et refuser la personnalisation du système (nom, utilisateur, Wi-Fi), déjà configuré dans l'image.
 
 Au premier démarrage de la carte sur un raspberry, la partition du système est agrandie à 12 Go et le reste de la carte SD devient la partition des enregistrements (`cyclosafe-data`). Les mesures démarrent aussitôt. Voir [**cyclosafe-data-partition.service**](setup/systemd/README.md#cyclosafe-data-partitionservice).
 
