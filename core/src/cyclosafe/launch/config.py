@@ -17,6 +17,8 @@ import os
 from enum import IntEnum
 from cyclosafe_config import Sensor, SensorTypeEnum
 
+# Wiring of all the sensors: see core/setup/README.md. The port of the GPS is not set here, but in
+# core/setup/gpsd/gpsd.default: gpsd also gives the time to the system, and must work without ROS.
 sensors_list = [
 	Sensor(
 		enable=True,

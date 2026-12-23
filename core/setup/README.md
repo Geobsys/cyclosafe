@@ -127,7 +127,7 @@ Voir les [**instruction complètes**](../../network.md) pour plus de détails
 
 ## cmdline.txt
 
-S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui est fait automatiquement avec le script **setup.sh**).
+S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui est fait automatiquement avec le script **install.sh**).
 
 > **ipv6.disable=1** : Désactive ipv6 pour éviter des problèmes DNS lors du téléchargement de certains paquets (notamment en passant par le réseau de l'IGN)
 
@@ -137,16 +137,34 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 ## config.txt
 
-S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est fait automatiquement avec le script **setup.sh**).
+S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est fait automatiquement avec le script **install.sh**).
 
 > **dtoverlay=i2c6,pins_0_1** : active le bus I2C 6 sur GPIO0 et GPIO1, utilisé par la jauge de batterie, le chargeur et l'écran OLED. Le bus 0, possible sur les mêmes broches, partage son contrôleur avec la caméra.
 
 > **dtoverlay=pps-gpio,gpiopin=18** : expose l'impulsion PPS du GPS (GPIO18) sur `/dev/pps0`, utilisée par chrony
 
-> **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe
+> **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe (voir [**le câblage**](#câblage-des-capteurs))
 
 > **dtoverlay=gpio-shutdown,gpio_pin=20,...** : bouton d'extinction, géré directement par le noyau. Un appui d'au moins 1s (`debounce=1000`, en ms) éteint proprement le raspberry. Les appuis plus courts sont ignorés, par exemple si on rappuie pendant le démarrage.
 
+
+### Câblage des capteurs
+
+Ports série utilisés sur la carte actuelle (CM4) :
+
+| Capteur | Activé dans **config.txt** | Broches (TX, RX) | Port | Port défini dans |
+|---|---|---|---|---|
+| Lidar 1 (`lidar360_1`) | `uart3` | GPIO4, GPIO5 | `/dev/ttyAMA3` | [**config.py**](../src/cyclosafe/launch/config.py) |
+| GPS | `uart4` | GPIO8, GPIO9 | `/dev/ttyAMA4` | [**gpsd.default**](gpsd/gpsd.default) |
+| Lidar 2 (`lidar360_2`) | `uart5` | GPIO12, GPIO13 | `/dev/ttyAMA5` | [**config.py**](../src/cyclosafe/launch/config.py) |
+
+Le port du GPS n'est pas dans **config.py** car il est lu par gpsd, qui fournit aussi l'heure au système et doit fonctionner sans ROS.
+
+Si le câblage change :
+1. activer le port dans ***/boot/firmware/config.txt***, et dans [**config.txt**](config.txt) pour les prochaines installations
+2. modifier le fichier de la dernière colonne (pour les lidars, `port` et `serial_port`)
+3. pour le GPS, relancer **systemd/setup_services.sh**
+4. redémarrer le raspberry
 
 ## .bashrc
 
