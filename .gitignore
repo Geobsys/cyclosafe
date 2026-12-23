@@ -1,2 +1,6 @@
 # Private keys decrypting the records
 private_key*
+
+# Specific to each device, created from .env.template
+/core/setup/.env
+/viewer/setup/.env

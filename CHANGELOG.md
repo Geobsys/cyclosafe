@@ -16,6 +16,7 @@
 ### Modified
 
 - ROS is installed with the `ros-base` variant instead of `desktop`
+- core/setup/.env is not tracked by git anymore: it is created from .env.template by install.sh and setup_services.sh, which also add the missing variables to an existing one
 - install.sh runs in a single pass, the reboot is only needed at the end
 - setup_services.sh installs the unit files of `core/setup/systemd` instead of its own copies, and replaces the installed ones. Local changes must be made with `systemctl edit`
 - **ENCRYPTION**

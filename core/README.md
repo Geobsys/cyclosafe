@@ -70,6 +70,8 @@ Installation complète
 ./setup/install.sh
 ~~~
 
+Le script crée le fichier **setup/.env**, qui contient [les variables d'environnement](setup/README.md#env) propres à ce raspberry.
+
 Si le script le demande à la fin, redémarrez le raspberry : les services ne démarrent qu'à ce moment là.
 
 Pour préparer une image SD à flasher sur plusieurs raspberry, voir [**install.sh --image**](setup/README.md#préparer-une-image-sd--installsh---image).

@@ -24,6 +24,7 @@ fi
 # Not SUDO_USER: it is root when run with "sudo -u cyclosafe" by an image builder
 USERNAME=$(id -un)
 
+create_env || exit 1
 env_file=$(realpath $parent_path/../.env)
 
 HOME=$(eval echo ~$USERNAME)

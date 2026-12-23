@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Tue Aug 05 2025
-# Updated on Tue Nov 03 2026
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -41,6 +41,7 @@ fi
 USERNAME=$(id -un)
 
 HOME=$(eval echo "~$USERNAME")
+create_env || exit 1
 source .env
 
 mkdir -p "$CYCLOSAFE_RECORD"

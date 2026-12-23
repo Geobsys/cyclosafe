@@ -1,5 +1,9 @@
 parent_path=$( cd "$(dirname "${BASH_SOURCE[0]}")" ; pwd -P )
 
+if ! [ -f "$parent_path/.env" ]; then
+	echo "$parent_path/.env not found: run setup/install.sh, or copy it from .env.template" >&2
+	return 1
+fi
 source $parent_path/.env
 
 echo "Cyclosafe config:"

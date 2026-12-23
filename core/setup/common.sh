@@ -83,6 +83,27 @@ function require_sudo() {
   sudo -v
 }
 
+# Create .env from .env.template. If it already exists, its values are kept and only the
+# variables added to the template since then are appended.
+function create_env() {
+  local dir line name
+  dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P) || return 1
+  if ! [ -f "$dir/.env" ]; then
+    info "Creating $dir/.env from .env.template"
+    cp "$dir/.env.template" "$dir/.env"
+    return
+  fi
+  while IFS= read -r line; do
+    name="${line%%=*}"
+    [[ "$line" =~ ^[A-Z_]+= ]] || continue
+    grep -q "^$name=" "$dir/.env" && continue
+    # The last line may not end with a newline
+    [ -z "$(tail -c 1 "$dir/.env")" ] || echo >> "$dir/.env" || return 1
+    echo "$line" >> "$dir/.env" || return 1
+    info "Added to .env: $line"
+  done < "$dir/.env.template"
+}
+
 function is_raspberry_pi() {
   tr -d '\0' 2> /dev/null < /proc/device-tree/model | grep -q "Raspberry Pi"
 }

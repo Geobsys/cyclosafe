@@ -170,6 +170,12 @@ Permet de sourcer dans un terminal l'environnement de cyclosafe, c'est à dire :
 
 Définit l'ensemble des variables d'environnement utilisées par cyclosafe.
 
+Ce fichier est propre à chaque raspberry et n'est pas suivi par git. Il est créé par **install.sh** ou **setup_services.sh** à partir de [**.env.template**](.env.template), qui contient les valeurs par défaut. S'il existe déjà, ses valeurs sont conservées et seules les variables manquantes sont ajoutées : après une mise à jour du repo, relancer **setup_services.sh**.
+
+Pour le modifier avant l'installation : `cp .env.template .env`
+
+Les valeurs doivent être écrites en entier : systemd ne remplace pas les variables (`$HOME`, ...).
+
 > **CYCLOSAFE_WORKSPACE** : répertoire où se trouve les dossiers principaux de cyclosafe (cad le sous-dossier **core** du repo)
 
 > **CYCLOSAFE_RECORD** : répertoire où sauvegarder les enregistrement de données
