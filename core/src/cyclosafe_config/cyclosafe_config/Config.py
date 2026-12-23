@@ -58,14 +58,12 @@ class Sensor:
 		self.delay = delay
 		self.log_level = log_level
 	
-		if (port == None):
-			if port_hint:
-				self.port = Sensor.resolve_port(port_hint)
-		else:
-			self.port = port
+		self.port = port
+		if port is None and port_hint:
+			self.port = Sensor.resolve_port(port_hint)
 		self.check_port()
 	
-		if color == None:
+		if color is None or isinstance(color, ColorRGBA):
 			self.color = color
 		elif isinstance(color, str):
 			if color == "auto":
@@ -75,7 +73,7 @@ class Sensor:
 				self.color = Sensor.colors_str[color]
 			else:
 				raise Exception(f"Invalid string color {color}. Valids:  {list(Sensor.colors_str.keys())}")
-		elif not isinstance(self.color, ColorRGBA):
+		else:
 			raise Exception(f"Invalid color value {color}. Accept ColorRGBA object or string 'auto/red/green/...'")
 
 

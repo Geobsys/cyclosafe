@@ -34,6 +34,7 @@
   - fails if the `config` file does not exist, instead of using the default one
   - the recorder has 20s instead of 5s to close the last bag
 - gps node: an unexpected report from gpsd is ignored, instead of reconnecting after 10s
+- Sensor: a ColorRGBA `color`, or `port=None` without `port_hint`, no longer raise an AttributeError
 
 ### Removed
 
