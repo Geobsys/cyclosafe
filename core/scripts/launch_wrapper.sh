@@ -66,7 +66,9 @@ cleanup() {
 trap cleanup SIGINT
 
 
-ros2 launch cyclosafe cyclosafe.launch.py record:=$RECORD_OPTION encrypt:=$ENCRYPT_OPTION &
+# Bash makes background commands ignore SIGINT: without --default-signal, the recorder would
+# never be asked to stop, and would be killed before closing the bag
+env --default-signal=INT ros2 launch cyclosafe cyclosafe.launch.py record:=$RECORD_OPTION encrypt:=$ENCRYPT_OPTION &
 
 LAUNCH_PID=$!
 CHECK_INTERVAL=2
