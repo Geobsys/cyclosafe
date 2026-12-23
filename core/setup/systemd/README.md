@@ -99,6 +99,19 @@ systemctl show -p RuntimeWatchdogUSec   # doit afficher 15s
 sudo wdctl                              # état du watchdog matériel
 ~~~
 
+## Logs système
+
+Le journal de systemd est conservé après un redémarrage, dans la limite de 30 Mo. Configuration dans ***/etc/systemd/journald.conf.d/90-cyclosafe.conf*** (copie de [**cyclosafe-journald.conf**](cyclosafe-journald.conf)), installée par `setup_services.sh`.
+
+~~~
+journalctl --list-boots        # démarrages conservés
+journalctl -b -1               # logs du démarrage précédent, par exemple après un plantage
+journalctl -b -1 -u cyclosafed # idem, pour un seul service
+journalctl --disk-usage        # espace utilisé
+~~~
+
+> En cas de coupure d'alimentation, les 30 dernières secondes peuvent manquer.
+
 ## Synchronisation de l'heure (gpsd + chrony)
 
 Le raspberry n'ayant pas de RTC, l'heure système au démarrage est celle du dernier arrêt (`fake-hwclock`, installé par `setup_services.sh`). Elle est corrigée à partir du GPS par deux services système (paquets Debian), configurés par `setup_services.sh` :

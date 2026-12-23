@@ -73,6 +73,11 @@ info "Configuring hardware watchdog"
 sudo mkdir -p /etc/systemd/system.conf.d
 sudo cp "$parent_path/cyclosafe-watchdog.conf" /etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf
 
+info "Configuring persistent system logs"
+
+sudo mkdir -p /etc/systemd/journald.conf.d
+sudo cp "$parent_path/cyclosafe-journald.conf" /etc/systemd/journald.conf.d/90-cyclosafe.conf
+
 info "Configuring GPS time synchronisation (gpsd + chrony + PPS)"
 
 # -n: read the GPS without waiting for a client (required by chrony)
@@ -112,6 +117,9 @@ info "Services enabled: ${services[*]}"
 if [ "$START_SERVICES" = "1" ]; then
   # Also reloads the units, and applies the watchdog configuration
   sudo systemctl daemon-reexec
+  sudo systemctl restart systemd-journald.service
+  # Move the logs of this boot from the memory to the SD card
+  sudo journalctl --flush
   sudo systemctl restart gpsd.service chrony.service cyclosafe-encryptor.service
   sudo systemctl start gpiod.service
   info "Services started"
