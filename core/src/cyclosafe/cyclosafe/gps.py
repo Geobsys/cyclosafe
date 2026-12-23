@@ -1,5 +1,5 @@
 # Created on Tue Aug 05 2025
-# Updated on Mon Oct 26 2026
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -84,7 +84,14 @@ class GPSPublisher(Node):
 			return True
 		# Empty after a partial read: session.data still holds the previous report
 		if session.response:
-			self.parse(session.data)
+			try:
+				self.parse(session.data)
+			except Exception as e:
+				# The node is being stopped: publishing is not possible anymore
+				if not rclpy.ok():
+					raise
+				# The connection is still fine: only this report is lost
+				self.get_logger().warn(f"Unexpected report from gpsd ignored: {e!r}", throttle_duration_sec=10.0)
 		return True
 
 	def parse(self, report):

@@ -33,6 +33,7 @@
   - the `log_level` argument was ignored, it now applies to every sensor without its own `log_level`
   - fails if the `config` file does not exist, instead of using the default one
   - the recorder has 20s instead of 5s to close the last bag
+- gps node: an unexpected report from gpsd is ignored, instead of reconnecting after 10s
 
 ### Removed
 
