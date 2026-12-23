@@ -4,6 +4,7 @@ Ce repo contient tous les packages et utilitaires nécessaires à la prise des m
 
 - [Cyclosafe core](#cyclosafe-core)
 	- [Flasher la carte SD](#flasher-la-carte-sd)
+		- [Personnaliser l'environnement et les paramètres de mesure](#personnaliser-lenvironnement-et-les-paramètres-de-mesure)
 	- [Installation (sans l'image du firmware)](#installation-sans-limage-du-firmware)
 	- [Usage](#usage)
 		- [Sourcer l'environnement](#sourcer-lenvironnement)
@@ -40,6 +41,12 @@ xz -dc cyclosafe_firmware.img.xz | sudo dd of=/dev/sdX bs=4M status=progress && 
 Il est aussi possible d'utiliser [**Raspberry Pi Imager**](https://www.raspberrypi.com/software/) (Linux, macOS et Windows), qui vérifie la carte après l'écriture : choisir l'image personnalisée `cyclosafe_firmware.img.xz`, et refuser la personnalisation du système (nom, utilisateur, Wi-Fi), déjà configuré dans l'image.
 
 Au premier démarrage de la carte sur un raspberry, la partition du système est agrandie à 12 Go et le reste de la carte SD devient la partition des enregistrements (`cyclosafe-data`). Les mesures démarrent aussitôt. Voir [**cyclosafe-data-partition.service**](setup/systemd/README.md#cyclosafe-data-partitionservice).
+
+### Personnaliser l'environnement et les paramètres de mesure
+
+Une fois la carte SD flashée et montée (généralement `/media/$USER/rootfs`), le fichier `/media/$USER/rootfs/home/cyclosafe/cyclosafe/core/setup/.env` peut être modifié pour configurer [les différentes variables d'environnement](setup/README.md#env).
+
+Les [paramètres des noeuds ROS](src/cyclosafe/README.md#cyclosafe-package) tels que la fréquence de la caméra et sa résolution peuvent être configurés dans `/media/$USER/rootfs/home/cyclosafe/cyclosafe/core/src/cyclosafe/launch/config.py`.
 
 ## Installation (sans l'image du firmware)
 
