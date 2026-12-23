@@ -19,7 +19,6 @@ Contient des scripts et utilitaires destinés à faciliter la récupération des
   - [Exemple](#exemple-2)
   - [Paramètres](#paramètres-3)
 - [Déchiffrement](#déchiffrement)
-- [Diagramme UML du projet (section cyclosafe/scripts)](#diagramme-uml-du-projet-section-cyclosafescripts)
 
 # import_recordings.py
 
@@ -431,7 +430,3 @@ age -d -i private_key.pem -o bag_0.mcap bag_0.mcap.age
 Voir [**la gestion des clés**](../core/setup/systemd/README.md#clés).
 
 > L'ancien format `.mcap.enc` n'est plus pris en charge. Pour lire ces enregistrements, utiliser les scripts du commit `1eba50c`.
-
-# Diagramme UML du projet (section cyclosafe/scripts)
-
-![uml diagram of cyclosafe project](../core//src/cyclosafe/resource/doc/cyclosafe_uml.webp)

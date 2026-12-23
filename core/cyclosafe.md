@@ -7,7 +7,6 @@ Chaque noeud peut-être lancé indépendemment ou l'ensemble des noeuds sont lan
 - [Résumé](#résumé)
 - [Schémas](#schémas)
 	- [Schéma simplifié](#schéma-simplifié)
-	- [Modèle UML complet](#modèle-uml-complet)
 - [Structure](#structure)
 	- [cyclosafe](#cyclosafe)
 	- [cyclosafe\_config](#cyclosafe_config)
@@ -18,11 +17,29 @@ Chaque noeud peut-être lancé indépendemment ou l'ensemble des noeuds sont lan
 
 ## Schéma simplifié
 
-![simple-node-diagram](./src/cyclosafe/resource/doc/node_schema.png)
+```mermaid
+flowchart TD
+	launch["cyclosafe.launch.py"]
+	lidar1(["Noeud lidar 1"])
+	lidar2(["Noeud lidar 2"])
+	camera(["Noeud caméra"])
+	gps(["Noeud GPS"])
+	recorder["ros2 bag record"]
+	mcap[("bag .mcap")]
+	encryptor["cyclosafe-encryptor.service<br/>(hors ROS, si ENCRYPTION=1)"]
+	age[("bag chiffré .mcap.age")]
 
-## Modèle UML complet
+	launch -->|démarre| lidar1 & lidar2 & camera & gps
+	gpsd["gpsd"] -->|position, heure| gps
+	lidar1 -->|"/lidar360_1/scan<br/>sensor_msgs/msg/LaserScan"| recorder
+	lidar2 -->|"/lidar360_2/scan<br/>sensor_msgs/msg/LaserScan"| recorder
+	camera -->|"/images/compressed<br/>sensor_msgs/msg/CompressedImage"| recorder
+	gps -->|"/gps<br/>gps_msgs/msg/GPSFix"| recorder
+	recorder -->|enregistre| mcap
+	mcap --> encryptor -->|chiffre| age
+```
 
-![uml diagram of cyclosafe project](./src/cyclosafe/resource/doc/cyclosafe_uml.webp)
+> **cyclosafe.launch.py** démarre aussi l'enregistrement (`ros2 bag record`), sauf si l'espace disponible est insuffisant.
 
 # Structure
 
