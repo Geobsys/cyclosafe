@@ -102,10 +102,20 @@ L'EEPROM se trouve sur le raspberry et non sur la carte SD : changer de carte ne
 ./configure_eeprom.sh --check  # vérifie seulement, retourne une erreur si elle n'est pas réglée
 ~~~
 
-> **CM4** : l'EEPROM ne peut pas être réglée par ce script, qui affiche seulement une erreur si les valeurs ne sont pas bonnes. À faire une fois par module, depuis un PC, avec [**usbboot**](https://github.com/raspberrypi/usbboot) :
-> 1. noter la configuration actuelle, qui sera remplacée : `sudo rpi-eeprom-config`
-> 2. dans ***recovery/boot.conf***, mettre `POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`, puis lancer `./update-pieeprom.sh` depuis ce dossier
-> 3. démarrer le CM4 en mode `nRPIBOOT`, relié en USB au PC, et lancer `sudo ./rpiboot -d recovery`
+#### Sur un CM4
+
+Chaque CM4 doit être réglé une seule fois, sur le raspberry démarré :
+
+1. `./configure_eeprom.sh --write-cm4` prépare la mise à jour, sans rien écrire dans l'EEPROM
+2. `sudo reboot` : l'EEPROM est écrite pendant le redémarrage. **Ne pas couper l'alimentation ni toucher au bouton** avant le retour du système
+3. `./configure_eeprom.sh` doit afficher *EEPROM already configured*. Il efface aussi la mise à jour de la carte SD, qui sinon s'appliquerait à tout autre CM4 démarré avec cette carte
+
+> Commencer par un seul CM4, et vérifier qu'il démarre, s'éteint et se rallume avant de faire les autres. Si l'alimentation est coupée pendant l'écriture, le CM4 peut ne plus démarrer : il faut alors le réparer avec rpiboot.
+
+Si le script indique que le CM4 ne peut pas se mettre à jour seul (version antérieure à avril 2022 ou mises à jour désactivées), utiliser [**usbboot**](https://github.com/raspberrypi/usbboot) depuis un PC. La broche `nRPIBOOT` n'étant pas câblée sur la carte Cyclosafe, le CM4 doit être placé sur une autre carte, comme la *CM4 IO Board* :
+1. noter la configuration actuelle, qui sera remplacée : `sudo rpi-eeprom-config`
+2. dans ***recovery/boot.conf***, mettre `POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`, puis lancer `./update-pieeprom.sh` depuis ce dossier
+3. démarrer le CM4 en mode `nRPIBOOT`, relié en USB au PC, et lancer `sudo ./rpiboot -d recovery`
 
 ### ip_config.sh
 

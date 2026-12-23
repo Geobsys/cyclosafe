@@ -74,7 +74,7 @@ Si le script le demande à la fin, redémarrez le raspberry : les services ne d�
 
 Pour préparer une image SD à flasher sur plusieurs raspberry, voir [**install.sh --image**](setup/README.md#préparer-une-image-sd--installsh---image).
 
-> **CM4** : l'EEPROM doit aussi être configurée, une fois par module et depuis un PC. Voir [**setup/README**](setup/README.md).
+> **CM4** : l'EEPROM doit aussi être configurée, une fois par module. Voir [**setup/README**](setup/README.md).
 
 Pour configurer les services seulement
 ~~~
