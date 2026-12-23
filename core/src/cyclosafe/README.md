@@ -292,7 +292,7 @@ Ou : https://roboticsbackend.com/ros2-launch-file-example/
 ## Usage
 
 ~~~
-ros2 launch cyclosafe cyclsoafe.launch.py record:=true save:=false
+ros2 launch cyclosafe cyclosafe.launch.py record:=true encrypt:=false
 ~~~
 
 ## Paramètres
@@ -307,7 +307,7 @@ ros2 launch cyclosafe cyclsoafe.launch.py record:=true save:=false
 > - si **true**, le programme **rosbag record** sera lancé et l'ensemble des messages publiés par les noeuds seront enregistrés dans un rosbag compressé. Si `encrypt:=true`, le programme **rosbag record** ne compressera pas les rosbag car c'est à l'encryptor de s'en occuper.
 
 > **encrypt** : str
-> - défaut: **"true""**
+> - défaut: **"false"**
 > - si **true**, [le noeud encryptor](#encryptorpy) sera lancé pour compresser et encrypter les bags. Ne peut-être utilisé qu'avec `record:=true`.
 
 > **out_path** : str
