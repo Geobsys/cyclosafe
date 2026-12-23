@@ -6,3 +6,5 @@ dtoverlay=uart3
 dtoverlay=uart4
 dtoverlay=uart5
 dtoverlay=gpio-shutdown,gpio_pin=20,active_low=1,gpio_pull=off,debounce=1000
+camera_auto_detect=0
+dtoverlay=imx477
