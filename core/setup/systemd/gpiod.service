@@ -10,7 +10,7 @@ User=root
 Restart=on-failure
 RestartSec=2
 EnvironmentFile=@ENV_FILE@
-ExecStart=/bin/bash -c "source $SCRIPTS_PATH/gpio.sh"
+ExecStart=/bin/bash -c "source $CYCLOSAFE_WORKSPACE/scripts/gpio.sh"
 # Leave some time to gpio.py to display the shutdown message
 TimeoutStopSec=3
 KillMode=control-group

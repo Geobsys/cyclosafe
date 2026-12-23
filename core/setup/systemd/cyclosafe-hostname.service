@@ -7,7 +7,7 @@ Before=network-pre.target avahi-daemon.service cyclosafed.service
 [Service]
 Type=oneshot
 EnvironmentFile=@ENV_FILE@
-ExecStart=/bin/bash -c "exec bash $SCRIPTS_PATH/set_hostname.sh"
+ExecStart=/bin/bash -c "exec bash $CYCLOSAFE_WORKSPACE/scripts/set_hostname.sh"
 
 [Install]
 WantedBy=multi-user.target

@@ -6,7 +6,7 @@ Before=gpiod.service cyclosafed.service cyclosafe-encryptor.service
 [Service]
 Type=oneshot
 EnvironmentFile=@ENV_FILE@
-ExecStart=/bin/bash -c "exec bash $SCRIPTS_PATH/data_partition.sh"
+ExecStart=/bin/bash -c "exec bash $CYCLOSAFE_WORKSPACE/scripts/data_partition.sh"
 
 [Install]
 WantedBy=multi-user.target

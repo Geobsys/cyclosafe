@@ -30,8 +30,6 @@ env_file=$(realpath $parent_path/../.env)
 HOME=$(eval echo ~$USERNAME)
 source $env_file
 
-SCRIPTS_PATH="$CYCLOSAFE_WORKSPACE/scripts"
-
 # Escape the characters which are special in the replacement part of sed
 function sed_escape() {
   printf '%s' "$1" | sed 's/[&|\\]/\\&/g'

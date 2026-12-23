@@ -10,7 +10,6 @@ echo "Cyclosafe config:"
 echo "workspace: $CYCLOSAFE_WORKSPACE"
 echo "record directory: $CYCLOSAFE_RECORD"
 echo "log directory: $CYCLOSAFE_LOGS"
-echo "scripts path: $SCRIPTS_PATH"
 echo "low battery percent: $LOW_BATTERY_PERCENT"
 echo "low storage treshold: $LOW_STORAGE_TRESHOLD MB"
 echo "public key path: $PUBLIC_KEY_PATH"
@@ -19,7 +18,6 @@ echo "sensors config: ${CYCLOSAFE_CONFIG:-default}"
 
 export CYCLOSAFE_RECORD=$CYCLOSAFE_RECORD
 export PUBLIC_KEY_PATH=$PUBLIC_KEY_PATH
-export SCRIPTS_PATH=$SCRIPTS_PATH
 export ENCRYPTION=$ENCRYPTION
 
 if [ -f $CYCLOSAFE_WORKSPACE/install/setup.bash ]; then

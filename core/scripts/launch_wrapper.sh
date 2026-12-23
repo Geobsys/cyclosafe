@@ -60,7 +60,7 @@ fi
 log "INFO" "Sensors config: ${CYCLOSAFE_CONFIG:-default}"
 
 # Number of nodes that should be running: one per enabled sensor, and the recorder
-if EXPECTED_NODES=$(python3 "$SCRIPTS_PATH/count_sensors.py" ${CYCLOSAFE_CONFIG:+"$CYCLOSAFE_CONFIG"} | tail -n 1) \
+if EXPECTED_NODES=$(python3 "$CYCLOSAFE_WORKSPACE/scripts/count_sensors.py" ${CYCLOSAFE_CONFIG:+"$CYCLOSAFE_CONFIG"} | tail -n 1) \
 		&& [[ "$EXPECTED_NODES" =~ ^[0-9]+$ ]]; then
 	if [ "$RECORD_OPTION" = "true" ]; then
 		EXPECTED_NODES=$((EXPECTED_NODES + 1))

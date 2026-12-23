@@ -13,7 +13,7 @@ Nice=10
 Restart=on-failure
 RestartSec=10
 EnvironmentFile=@ENV_FILE@
-ExecStart=/bin/bash -c "exec python3 $SCRIPTS_PATH/encryptor.py"
+ExecStart=/bin/bash -c "exec python3 $CYCLOSAFE_WORKSPACE/scripts/encryptor.py"
 TimeoutStopSec=60
 KillMode=mixed
 

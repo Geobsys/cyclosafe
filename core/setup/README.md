@@ -202,8 +202,6 @@ Les valeurs doivent être écrites en entier : systemd ne remplace pas les varia
 
 > **CYCLOSAFE_LOGS** : répertoire où sauvegarder les logs des différents scripts ([**gpio.sh**](../scripts/README#gpiosh) et [**launch_wrapper.sh**](../scripts/README#launch_wrappersh))
 
-> **SCRIPTS_PATH** : répertoire où trouver les différents scripts lancés par les services systemd. A priori équivalent à **$CYCLOSAFE_WORKSPACE/scripts**
-
 > **LOW_BATTERY_PERCENT** : pourcentage de batterie (valuer flottante de 0 à 1) en dessous duquel `LOW` est affiché à côté de la batterie sur l'écran
 
 > **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel `FULL` est affiché sur l'écran et l'enregistrement n'est pas lancé.

@@ -2,7 +2,7 @@
 
 Contient les scripts destinés à tourner sur le raspberry.
 
-Le chemin vers ces scripts doit être indiqué par la variable d'environnement **SCRIPTS_PATH**.
+Les services systemd les cherchent dans **$CYCLOSAFE_WORKSPACE/scripts**.
 
 ## gpio.py
 
