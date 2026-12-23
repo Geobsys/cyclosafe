@@ -21,6 +21,8 @@ if [ "$IMAGE_BUILD" != "1" ] && ! is_raspberry_pi; then
   exit 1
 fi
 
+require_writable_system || exit 1
+
 # Not SUDO_USER: it is root when run with "sudo -u cyclosafe" by an image builder
 USERNAME=$(id -un)
 
@@ -96,14 +98,27 @@ services=(gpsd.service chrony.service gpiod.service cyclosafe-encryptor.service)
 if [ "$IMAGE_BUILD" = "1" ]; then
   # Without host keys, sshd does not start
   sudo cp "$parent_path/cyclosafe-firstboot.service" /etc/systemd/system/
-  for service in cyclosafe-data-partition.service cyclosafe-hostname.service; do
+  for service in cyclosafe-data-partition.service cyclosafe-hostname.service cyclosafe-clock.service cyclosafe-readonly.service; do
     if ! install_service "$service"; then
       error "Failed to install $service"
       exit 1
     fi
   done
+  # The system is read-only after the first boot: see readonly.sh
+  clock_file="$CYCLOSAFE_RECORD/.system/fake-hwclock.data"
+  if ! grep -qxF "FILE=\"$clock_file\"" /etc/default/fake-hwclock; then
+    echo "FILE=\"$clock_file\"" | sudo tee -a /etc/default/fake-hwclock > /dev/null || exit 1
+  fi
+  # Replaced by cyclosafe-clock.service: they run when the partition of the records is not mounted.
+  # Not masked: fake-hwclock-save.timer, still used to save the clock every hour, starts the second one.
+  if ! sudo systemctl disable fake-hwclock-load.service fake-hwclock-save.service; then
+    error "Failed to disable the default services of fake-hwclock"
+    exit 1
+  fi
+  sudo mkdir -p /etc/rpi/swap.conf.d
+  sudo cp "$parent_path/cyclosafe-swap.conf" /etc/rpi/swap.conf.d/90-cyclosafe.conf || exit 1
   # The devices must record without any manual step
-  services+=(cyclosafe-firstboot.service cyclosafe-data-partition.service cyclosafe-hostname.service cyclosafed.service)
+  services+=(cyclosafe-firstboot.service cyclosafe-data-partition.service cyclosafe-hostname.service cyclosafe-clock.service cyclosafe-readonly.service cyclosafed.service)
 fi
 
 if ! sudo systemctl enable "${services[@]}"; then

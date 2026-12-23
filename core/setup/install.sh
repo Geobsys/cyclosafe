@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Tue Aug 05 2025
-# Updated on Wed Dec 23 2026
+# Updated on Thu Dec 24 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -29,6 +29,7 @@ if [ "$EUID" -eq 0 ]; then
   exit 1
 fi
 
+require_writable_system || exit 1
 require_sudo || exit 1
 export DEBIAN_FRONTEND=noninteractive
 
@@ -84,6 +85,16 @@ if [ "$IMAGE_BUILD" = "1" ]; then
   sudo sed -i -E 's/(^| )resize( |$)/\2/' /boot/firmware/cmdline.txt || exit 1
   if ! sudo apt-get install -y fdisk e2fsprogs; then
     error "Failed to install the partitioning tools"
+    exit 1
+  fi
+  # Used by readonly.sh. Runs from the initramfs, which the firmware loads from /boot/firmware.
+  if ! sudo apt-get install -y overlayroot || ! sudo update-initramfs -u -k all; then
+    error "Failed to install overlayroot"
+    exit 1
+  fi
+  # initramfs8: the one of the CM4 and the Raspberry Pi 4
+  if ! sudo lsinitramfs /boot/firmware/initramfs8 | grep "scripts/init-bottom/overlayroot" > /dev/null; then
+    error "overlayroot is missing from the initramfs"
     exit 1
   fi
 fi

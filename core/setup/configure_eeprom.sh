@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Wed Dec 23 2026
-# Updated on Wed Dec 23 2026
+# Updated on Thu Dec 24 2026
 #
 # This file is part of Cyclosafe
 # Copyright (c) 2026 GEOBSYS
@@ -31,6 +31,8 @@ case "$1" in
   ""|--check|--write-cm4) ;;
   *) echo "Usage: $0 [--check|--write-cm4]" >&2; exit 1 ;;
 esac
+
+[ "$1" = "--check" ] || require_writable_system || exit 1
 
 if ! eeprom_config=$(sudo rpi-eeprom-config) || ! grep -qE '^(BOOT_ORDER=|\[all\])' <<< "$eeprom_config"; then
   error "Unable to read the EEPROM configuration, left as is"

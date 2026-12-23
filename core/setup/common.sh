@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Wed Dec 23 2026
-# Updated on Wed Dec 23 2026
+# Updated on Thu Dec 24 2026
 #
 # This file is part of Cyclosafe
 # Copyright (c) 2026 GEOBSYS
@@ -102,6 +102,14 @@ function create_env() {
     echo "$line" >> "$dir/.env" || return 1
     info "Added to .env: $line"
   done < "$dir/.env.template"
+}
+
+# When the system is read-only, the changes would be lost at the next shutdown
+function require_writable_system() {
+  [ "$IMAGE_BUILD" = "1" ] && return 0
+  [ "$(findmnt -no FSTYPE /)" = "overlay" ] || return 0
+  error "The system is read-only. Run: sudo bash scripts/readonly.sh disable (in core/), then reboot and try again"
+  return 1
 }
 
 function is_raspberry_pi() {

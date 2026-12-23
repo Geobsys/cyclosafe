@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Created on Tue Aug 05 2025 by Nicolas Pirard
-# Updated on Tue Aug 13 2025 by Eric Ta
+# Updated on Thu Dec 24 2026
 # Enhanced with MCAP converters integration (LiDAR, GPS, Images)
 #
 #  This file is part of Cyclosafe
@@ -67,7 +67,7 @@ def get_remote_records(hostname, password):
 	"""Get list of record directories on remote host."""
 	logger.info(f"Retrieving record list from {hostname}...")
 	try:
-		cmd = f"sshpass -p {password} ssh {hostname} 'find  /home/$(whoami)/data/ -type d -mindepth 1 -maxdepth 1'"
+		cmd = f"sshpass -p {password} ssh {hostname} 'find  /home/$(whoami)/data/ -mindepth 1 -maxdepth 1 -type d ! -name lost+found ! -name \".*\"'"
 		result = subprocess.run(cmd, shell=True, check=True, text=True, capture_output=True)
 		records = result.stdout.strip().split('\n')
 		
@@ -86,8 +86,8 @@ def get_local_records(source_path):
 	"""Get list of record directories from local source path."""
 	logger.info(f"Looking for record directories in {source_path}...")
 	try:
-		# lost+found: exists when the records have their own partition
-		entries = [entry for entry in os.listdir(source_path) if entry != "lost+found"]
+		# lost+found and .system: exist when the records have their own partition
+		entries = [entry for entry in os.listdir(source_path) if entry != "lost+found" and not entry.startswith(".")]
 		records = [os.path.join(source_path, entry) for entry in entries if os.path.isdir(os.path.join(source_path, entry))]
 		
 		if not records:

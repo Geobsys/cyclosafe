@@ -10,6 +10,7 @@
   - cyclosafe-firstboot.service: creates the SSH keys at the first boot of an image
   - set_hostname.sh: with an image, gives its own name to each device
   - data_partition.sh: with an image, creates a separate partition for the records at the first boot
+  - readonly.sh: with an image, the system partition is read-only from the second boot. The records, the logs and the clock are kept on the partition of the records
   - setup_services.sh: the system logs are kept after a reboot (30MB at most)
   - setup_services.sh: installs `fake-hwclock`, to keep the records in order when there is no GPS fix
 

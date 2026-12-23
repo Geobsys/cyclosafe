@@ -76,6 +76,10 @@ Service ayant plusieurs fonctions :
 
 > **CYCLOSAFE_LOGS** : définit le répertoire où on_off.log est enregistré
 
+## readonly.sh
+
+Rend la partition système accessible en lecture seule ou en écriture, à partir du redémarrage suivant : `sudo ./readonly.sh enable`, `disable` ou `status`. Lancé à chaque démarrage par [**cyclosafe-readonly.service**](../setup/systemd/README.md#cyclosafe-readonlyservice).
+
 ## count_sensors.py
 
 Affiche le nombre de capteurs activés dans une config (par défaut le **config.py** du package **cyclosafe**). Utilisé par **launch_wrapper.sh** pour savoir combien de noeuds doivent tourner (un par capteur activé, plus l'enregistrement) et signaler ceux qui manquent dans le log.

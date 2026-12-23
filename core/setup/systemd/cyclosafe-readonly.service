@@ -1,0 +1,13 @@
+[Unit]
+Description=cyclosafe read-only system
+# Only installed in an SD card image. Enabled at the end of the first boot, once everything which
+# is different on each device is written on the SD card.
+After=cyclosafe-data-partition.service cyclosafe-firstboot.service cyclosafe-hostname.service systemd-machine-id-commit.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=@ENV_FILE@
+ExecStart=/bin/bash -c "exec bash $CYCLOSAFE_WORKSPACE/scripts/readonly.sh boot"
+
+[Install]
+WantedBy=multi-user.target

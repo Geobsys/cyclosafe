@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Thu Dec 24 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -11,6 +11,10 @@
 # license as circulated by CEA, CNRS and INRIA at:
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
+
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh"
+# The connection would be lost at the next shutdown
+require_writable_system || exit 1
 
 IF_NAME=eth0
 CONFIG_NAME=Internet-DHCP

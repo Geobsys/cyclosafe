@@ -105,6 +105,34 @@ En cas de coupure d'alimentation, l'opération est reprise au démarrage suivant
 
 Installé uniquement dans une image SD. Donne à chaque raspberry son propre nom, d'après les 6 derniers caractères du numéro de série du CM4 (par exemple `cyclosafe-cd3f2a`), avec [**set_hostname.sh**](../../scripts/set_hostname.sh). Le nom suit le CM4 et non la carte SD. Un nom choisi à la main dans ***/etc/hostname*** est conservé.
 
+## cyclosafe-readonly.service
+
+Installé uniquement dans une image SD. À la fin du premier démarrage, active la lecture seule de la partition système avec [**readonly.sh**](../../scripts/readonly.sh). **Elle prend effet au deuxième démarrage.** Une coupure d'alimentation ne peut alors plus abîmer le système.
+
+Le système fonctionne normalement, mais ses modifications sont gardées en mémoire (`overlayroot`) et **perdues à l'extinction**. ***/boot/firmware*** est aussi en lecture seule. Seule la partition `cyclosafe-data` reste accessible en écriture. Elle contient les enregistrements, les logs et, dans le dossier caché ***.system***, le journal de systemd et l'heure du dernier arrêt.
+
+Pour modifier le système (***.env***, code, réseau, mot de passe, mise à jour, EEPROM, ...) :
+
+~~~
+cd ~/cyclosafe/core/scripts
+sudo ./readonly.sh disable && sudo reboot
+# faire les modifications, puis :
+sudo ./readonly.sh enable && sudo reboot
+./readonly.sh status
+~~~
+
+> **Ne pas utiliser l'option "Overlay File System" de raspi-config** : elle garderait aussi les enregistrements en mémoire, et ils seraient perdus à l'extinction.
+
+> Si la carte SD est trop petite pour la partition `cyclosafe-data`, le système reste accessible en écriture.
+
+> Si le raspberry n'est plus joignable, brancher la carte SD sur un PC et ajouter ` overlayroot=disabled` à la fin de la ligne de ***cmdline.txt*** (partition `bootfs`). À retirer ensuite.
+
+## cyclosafe-clock.service
+
+Installé uniquement dans une image SD. Charge l'heure du dernier arrêt (`fake-hwclock`) une fois la partition des enregistrements montée, et l'y enregistre à l'extinction.
+
+Remplace `fake-hwclock-load.service` et `fake-hwclock-save.service`, désactivés car ils s'exécutent quand cette partition n'est pas montée. `fake-hwclock-save.timer` reste actif et enregistre l'heure toutes les heures, au même endroit.
+
 ## Watchdog matériel
 
 Si le système est complètement figé (noyau ou systemd), le bouton d'extinction ne peut plus fonctionner. Le watchdog matériel du raspberry redémarre alors la carte au bout de 15s. Configuration dans ***/etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf*** (copie de [**cyclosafe-watchdog.conf**](cyclosafe-watchdog.conf)), installée par `setup_services.sh`.
