@@ -11,8 +11,7 @@ Chaque noeud peut-être lancé indépendemment ou l'ensemble des noeuds sont lan
 - [Structure](#structure)
 	- [cyclosafe](#cyclosafe)
 	- [cyclosafe\_config](#cyclosafe_config)
-	- [cyclosafe\_lidar](#cyclosafe_lidar)
-	- [rplidar\_ros2](#rplidar_ros2)
+	- [rplidar\_ros](#rplidar_ros)
 
 
 # Schémas
@@ -50,15 +49,9 @@ Package python dont la seule fonction est d'exporter les classes `Sensor` et `Se
 
 Ces classes sont également utilisées par l'environnement [**viewer/**](../viewer/README.md), raison pour laquelle elles sont isolées dans un package.
 
-## cyclosafe_lidar
+## rplidar_ros
 
-[**src/cyclosafe_lidar/README.md**](src/cyclosafe_lidar/README.md)
-
-Package cpp qui permet d'intégrer les lidars de la gamme Benewake à ROS2. Implémente un driver via l'interface sériale et un noeud pour publier les données sous forme de sensor_msgs/msg/Range.
-
-## rplidar_ros2
-
-[**src/rplidar_ros2/README.md**](src/rplidar_ros2/README.md)
+[**src/rplidar_ros/README.md**](src/rplidar_ros/README.md)
 
 Clone de https://github.com/CreedyNZ/rplidar_ros2
 

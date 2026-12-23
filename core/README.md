@@ -18,7 +18,7 @@ Ce repo contient tous les packages et utilitaires nécessaires à la prise des m
 		- [Scripts](#scripts)
 		- [Services systemd](#services-systemd)
 		- [Documentation ROS 2](#documentation-ros-2)
-	- [Installation hors-ligne](#installation-hors-ligne)
+	- [Installation depuis l'hôte](#installation-depuis-lhôte)
 		- [Configurer le sous-réseau](#configurer-le-sous-réseau)
 
 
@@ -37,21 +37,23 @@ xz -dc cyclosafe_firmware.img.xz | sudo dd of=/dev/sdX bs=4M status=progress && 
 - `&& sync` : vérifie que tout a bien été écrit sur le disque
 - `&& sudo eject /dev/sdX` : ejecte la carte SD qui peut désormais être arrachée.
 
+Le script [**sd_flash.sh**](../scripts/README.md#sd_flashsh) fait la même chose en demandant une confirmation avant d'effacer la carte.
+
 Au premier démarrage de la carte sur un raspberry, la taille de la partition sera étendu automatiquement en fonction de l'espace disponible sur la carte SD et les mesures démarreront aussitôt.
 
 ## Installation (sans l'image du firmware)
 
 > Suppose un accès internet sur le raspberry.
-> Si le raspberry n'a pas accès à internet, privilégiez [**une installation hors ligne**](#installation-hors-ligne).
+> Le dossier `core` peut aussi être [**copié depuis l'hôte**](#installation-depuis-lhôte) au lieu d'être cloné.
 
 > Si vous avez flashé une carte SD avec le firmware de cyclosafe, vous pouvez ignorer cette section car tout y est déjà installé.
 > 
-> Sinon veillez à flasher une distribution **64 bits de Raspberry OS** (il est recommandé d'utiliser la version **lite** sans interface graphique).
+> Sinon veillez à flasher une distribution **64 bits de Raspberry Pi OS Trixie** (les autres versions ne sont pas prises en charge ; il est recommandé d'utiliser la version **lite** sans interface graphique).
 >
 > Il est recommandé de nommer l'utilisateur par défaut `cyclosafe`, par cohérence avec les exemples donnés dans la documentation.
 
 ~~~
-git clone https://github.com/Anvently/Cyclosafe-firmware ~/cyclosafe
+git clone https://github.com/Geobsys/cyclosafe ~/cyclosafe
 cd ~/cyclosafe/core
 ~~~
 
@@ -82,7 +84,7 @@ source ./setup/.bashrc
 ### Sourcer l'environnement à l'ouverture d'un nouveau terminal
 
 ~~~
-$(cat ./bashrc) >> ~/.bashrc
+echo "source ~/cyclosafe/core/setup/.bashrc" >> ~/.bashrc
 ~~~
 
 ### Pour compiler l'ensemble des packages
@@ -100,6 +102,8 @@ ros2 launch cyclosafe cyclosafe.launch.py record:=true # (avec enregistrement)
 ~~~
 
 ### Activer/désactiver la prise de mesures avec enregistrement au démarrage du raspberry
+
+Désactivé par défaut après une installation avec `install.sh`.
 
 ~~~
 sudo systemctl enable cyclosafed.service # Activer
@@ -141,7 +145,7 @@ La suite de tutoriel basés sur **turtlesim** est une bonne façon d'appréhende
 
 https://roboticsbackend.com/category/ros2/
 
-## Installation hors-ligne
+## Installation depuis l'hôte
 
 Si vous avez déjà accès au raspberry en ssh ou si le dossier core est déjà sur le raspberry, vous pouvez ignorer cette section et procéder à l'installation du [**core/**](./) sur le raspberry.
 
@@ -153,11 +157,12 @@ La première étape est de permettre la connexion ssh vers raspberry.
 
 Pour cela suivez les [**instructions de configuration réseau**](../network.md), pour configurer les profils réseaux de l'hôte du raspberry (pour une installation complète il est aussi nécessaire que le raspberry ait accès à Internet).
 
-Une fois le réseau configuré, vous pouvez simplement copier le dossier `core` vers le raspberry à l'aide de la commande suivante (remplacer `user` par l'utilisateur choisi lors de l'installation de raspberry OS) :
+Une fois le réseau configuré, vous pouvez simplement copier le dossier `core` vers le raspberry à l'aide de la commande suivante (remplacer `cyclosafe@` par l'utilisateur choisi lors de l'installation de Raspberry Pi OS) :
 
 Depuis l'hôte :
 ~~~
-scp -r ./core cyclist@192.168.2.2:/home/user/cyclosafe/core
+ssh cyclosafe@192.168.2.2 mkdir -p cyclosafe
+scp -r ./core cyclosafe@192.168.2.2:cyclosafe/
 ~~~
 
 Connectez-vous ensuite en ssh :
@@ -173,8 +178,8 @@ Vous pouvez quitter la fenêtre ssh avec CTRL-D ou en fermant le terminal.
 Pour poursuivre l'installation :
 
 ~~~
-cd /home/$USER/cyclosafe/core
+cd ~/cyclosafe/core
 cat README.md
 ~~~
 
-[**Voir les instructions**](#usage)
+[**Voir les instructions**](#installation-sans-limage-du-firmware)

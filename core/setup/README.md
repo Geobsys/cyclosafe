@@ -150,7 +150,7 @@ Permet de sourcer dans un terminal l'environnement de cyclosafe, c'est à dire :
 `source ./.bashrc`
 
 **Pour sourcer automatiquement l'environnement à l'ouverture d'un terminal** :
-`$(cat ./bashrc) >> ~/.bashrc`
+`echo "source ~/cyclosafe/core/setup/.bashrc" >> ~/.bashrc`
 
 ## .env
 
