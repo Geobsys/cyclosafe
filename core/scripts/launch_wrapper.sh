@@ -42,11 +42,8 @@ fi
 if [ $DISK_USAGE -lt $LOW_STORAGE_TRESHOLD ]; then
 	log "INFO" "Low storage detected ($DISK_USAGE MB available). Recording disabled"
 	RECORD_OPTION="false"
-	# Neither the recorder nor the encryptor are started
+	# The recorder is not started
 	EXPECTED_NODES=$((EXPECTED_NODES - 1))
-	if [ "$ENCRYPT_OPTION" = "true" ]; then
-		EXPECTED_NODES=$((EXPECTED_NODES - 1))
-	fi
 else
 	log "INFO" "Storage OK ($DISK_USAGE MB available). Recording enabled"
 fi
@@ -77,7 +74,7 @@ NODES_CHECK_INTERVAL=30
 LAST_COUNT=""
 
 # Only logs, when the number of nodes changes. Sensor nodes are respawned one by one by the
-# launch description, which stops if the recorder or the encryptor exits.
+# launch description, which stops if the recorder exits.
 log_nodes() {
 	local nodes count
 
@@ -112,7 +109,7 @@ while kill -0 $LAUNCH_PID 2>/dev/null; do
 done
 
 # A requested stop goes through cleanup(): getting here means ros2 launch died, or stopped
-# because the recorder or the encryptor exited. The service is restarted by systemd.
+# because the recorder exited. The service is restarted by systemd.
 wait $LAUNCH_PID || true
 log "ERROR" "ros2 launch stopped unexpectedly"
 exit 1

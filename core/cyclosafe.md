@@ -37,7 +37,6 @@ Contient :
 - l'ensemble des noeuds de capteur écrits en python, à savoir :
 	- [**noeud gps**](src/cyclosafe/README.md#gpspy) publiant des *gps_msgs/msg/GPSFix*
 	- [**noeud caméra**](src/cyclosafe/README.md#camera_pipy) publiant des *sensor_msgs/msg/CompressedImage* sur le topic ***
-	- [**noeud d'encryption**](src/cyclosafe/README.md#encryptorpy) : surveille les rosbag créés dans un dossier donné, les compresse et les encrypte au fur et à mesure qu'ils sont créés.
 - l'implémentation de classes utilisées par des noeuds ou d'autres packages :
 	- [**ASerialSensor**](src/cyclosafe/README.md#aserialsensor) : modèle de noeud générique parsant des données envoyées via serial
 	- [**ACamera**](src/cyclosafe/README.md#acamera) : modèle de noeud caméra0

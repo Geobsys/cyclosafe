@@ -61,6 +61,10 @@ Implémente un driver python minimal de la jauge de batterie **TI BQ34Z100-G1** 
 
 Utilitaire affichant en continu les mesures de la jauge (tension, courant, puissance, état de charge, capacité, température) à l'aide de **bq34z100.py** : ***python3 ./battery_monitor.py***
 
+## encryptor.py
+
+Chiffre les bags terminés. Lancé par [**cyclosafe-encryptor.service**](../setup/systemd/README.md#cyclosafe-encryptorservice).
+
 ## launch_wrapper.sh
 
 Script lancé au démarrage par [**cyclosafed.service**](../setup/systemd/README#cyclosafedservice).
@@ -69,7 +73,7 @@ Service ayant plusieurs fonctions :
 
 - sourcer l'environnement ROS puis lancer la [**launch  description principale**](../src/cyclosafe/README.md#launch-description)
   - si l'espace restant sur la carte SD est inférieur à `LOW_STORAGE_TRESHOLD`, les données mesurées ne seront pas enregistrées.
-- monitoring de la launch description de la [**launch  description principale**] : si l'enregistrement ou l'encryptor s'arrête, l'ensemble des noeuds est relancé. Les noeuds des capteurs sont relancés individuellement par la launch description (`respawn`) ; s'il en manque, un avertissement est ajouté au log.
+- monitoring de la launch description de la [**launch  description principale**] : si l'enregistrement s'arrête, l'ensemble des noeuds est relancé. Les noeuds des capteurs sont relancés individuellement par la launch description (`respawn`) ; s'il en manque, un avertissement est ajouté au log.
 - log du démarrage/arrêt des mesures dans ***$CYCLOSAFE_LOGS/cyclosafe.log***
 
 ### Variables d'environnement liées

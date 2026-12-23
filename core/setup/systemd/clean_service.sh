@@ -7,8 +7,9 @@ fi
 
 sudo rm /etc/systemd/system/cyclosafed.service
 sudo rm /etc/systemd/system/gpiod.service
+sudo rm /etc/systemd/system/cyclosafe-encryptor.service
 
-systemctl stop cyclosafed.service gpiod.service
-systemctl disable cyclosafed.service gpiod.service
+systemctl stop cyclosafed.service gpiod.service cyclosafe-encryptor.service
+systemctl disable cyclosafed.service gpiod.service cyclosafe-encryptor.service
 systemctl daemon-reload
 systemctl reset-failed

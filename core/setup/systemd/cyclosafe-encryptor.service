@@ -1,0 +1,19 @@
+[Unit]
+Description=cyclosafe bags encryption
+# Services are stopped in reverse order: the last bag is closed before the final pass
+Before=cyclosafed.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=cyclosafe
+Nice=10
+Restart=on-failure
+RestartSec=10
+EnvironmentFile=/home/cyclosafe/cyclosafe/core/setup/.env
+ExecStart=/bin/bash -c "exec python3 $SCRIPTS_PATH/encryptor.py"
+TimeoutStopSec=60
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target

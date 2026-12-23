@@ -133,6 +133,36 @@ WantedBy=multi-user.target
 EOF
 fi
 
+sudo systemctl status cyclosafe-encryptor.service > /dev/null
+if [ $? -eq 4 ]; then
+  info "Installing cyclosafe-encryptor service"
+cat << EOF | sudo tee /etc/systemd/system/cyclosafe-encryptor.service
+[Unit]
+Description=cyclosafe bags encryption
+# Services are stopped in reverse order: the last bag is closed before the final pass
+Before=cyclosafed.service
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=$USERNAME
+Nice=10
+Restart=on-failure
+RestartSec=10
+EnvironmentFile=$env_file
+ExecStart=/bin/bash -c "exec python3 \$SCRIPTS_PATH/encryptor.py"
+TimeoutStopSec=60
+KillMode=mixed
+
+[Install]
+WantedBy=multi-user.target
+EOF
+fi
+
+if ! command -v age > /dev/null; then
+  warning "age is not installed, the records will not be encrypted. Use: sudo apt install age"
+fi
+
 info "Configuring hardware watchdog"
 
 sudo mkdir -p /etc/systemd/system.conf.d
@@ -161,6 +191,10 @@ info "gpsd.service and chrony.service enabled and started"
 sudo systemctl enable gpiod.service
 sudo systemctl start gpiod.service
 info "gpiod.service enabled and started"
+
+sudo systemctl enable cyclosafe-encryptor.service
+sudo systemctl restart cyclosafe-encryptor.service
+info "cyclosafe-encryptor.service enabled and started"
 
 info "cyclosafed.service was not enabled. If you want to enable at startup, use: sudo systemctl enable cyclosafed.service."
 

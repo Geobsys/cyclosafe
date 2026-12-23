@@ -1,5 +1,21 @@
 # Changelog
 
+## [Unreleased]
+
+### Modified
+
+- **ENCRYPTION**
+  - bags are now encrypted with [age](https://age-encryption.org), by the new cyclosafe-encryptor.service instead of a ROS node
+  - unencrypted bags left by a power cut are encrypted after the next boot
+  - corrupted files are detected when decrypting
+  - `$PUBLIC_KEY_PATH` refers to a list of public keys (recipients.txt), the existing RSA key is still used
+  - `$EXPECTED_NODES` default value decreased to 5
+- encrypted records are compressed inside of the mcap files
+
+### Removed
+
+- decryptor.py and the `.mcap.enc` format
+
 ## [1.2.0] - 2025-08-19
 
 ### Added

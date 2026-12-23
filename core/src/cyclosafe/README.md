@@ -6,7 +6,6 @@ Contient :
 - l'ensemble des noeuds de capteur écrits en python, à savoir :
 	- [**noeud gps**](#gpspy) publiant des *gps_msgs/msg/GPSFix*
 	- [**noeud caméra**](#camera_pipy) publiant des *sensor_msgs/msg/CompressedImage* sur le topic ***
-	- [**noeud d'encryption**](src/cyclosafe/README.md#encryptor) : surveille les rosbag créés dans un dossier donné, les compresse et les encrypte au fur et à mesure qu'ils sont créés.
 - l'implémentation de classes utilisées par des noeuds ou d'autres packages :
 	- [**ASerialSensor**](#aserialsensor) : modèle de noeud générique parsant des données envoyées via serial
 	- [**ACamera**](#acamera) : modèle de noeud caméra0
@@ -166,57 +165,6 @@ Obsolete car :
 > - **défaut** : *0.0*
 > - **unité** : secondes depuis l'epoch
 
-## encryptor.py
-
-Surveille les rosbag (fichiers `.mcap`) créés dans un dossier et lorsqu'ils sont stables (leur taille ne bouge plus), les compresse et les encrypte vers un fichier `.mcap.enc`.
-
-Le chiffrement utilisé est un chiffrement RSA + AES. un clé AES de 256 bits est générée pour chaque fichier et utilisée pour crypter la totalité du fichier.
-Cette clé est ensuite cryptée avec la clé public RSA du projet et la clé AES chiffrée est placée en cair dans le header du fichier encrypté. 
-Les fichiers sont compressés avec zstd avant d'être encryptés.
-
-Un header contenant des metadata sur les fichiers d'origine est écrit  au début de chaque fichier `.enc`.
-
-Si l'encryption réussie, le fichier original est **suprimé**.
-
-Ce header contient :
-
-~~~
-'original_name': file_path.name,
-'compression_method': 'zstd',
-'encryption_method': 'RSA-OAEP + AES-256-CBC',
-'key_length': len(encrypted_aes_key),
-'iv_length': len(iv),
-'timestamp': time.time(), #encryption time
-'original_size': original_size,
-'compressed_size': len(data),
-~~~
-
-### Paramètres
-
-> **watch_dir** : string
-> - chemin sur lequel sont surveillés et encryptés les rosbag
-> - **requis**
-
-> **public_key_path** : string
-> - chemin vers le fichier `.pem` contenant la clé RSA publique qui sera utilisée pour chiffrer la clé AES.
-> - **si omis**: la variable d'environnement `$PUBLIC_KEY_PATH` sera lue afin de déterminé le chemin à utiliser.
-
-### Example
-
-~~~
-ros2 run cyclosafe encryptor --ros-args -p watch_dir:=$CYCLOSAFE_RECORD/20250821-111521/bag -p public_key_path:=$PUBLIC_KEY_PATH
-~~~
-
-### Stabilité des bags
-
-Les bags sont encryptés seulement lorsqu'ils sont détectés comme étant **stables**, c'est à dire lorsque leur taille ne varie plus pendant un certain laps de temps. Cet intervalle de temps est défini par défaut à `15s` mais est réduit à `2s` lors de la fermeture du programme.
-
-### Fermeture du programme
-
-Lorsque le noeud est arrêté (par l'utilisateur ou par le système en cas d'un appui sur le bouton d'extinction), il arrête de surveiller les dossiers et fait en sorte d'encrypter les fichiers non encryptés restant dans le dossier. le `stability time` est réduit à `2s`.
-
-Si le programme est fermé alors qu'il n'a pas eu le temps d'encrypter tous les fichiers, les fichiers restants resteront intouchées et  lisibles par l'utilisateur.
-
 # Classes
 
 ## ASerialSensor
@@ -304,11 +252,12 @@ ros2 launch cyclosafe cyclosafe.launch.py record:=true encrypt:=false
 
 > **record** : str
 > - défaut: **"false""**
-> - si **true**, le programme **rosbag record** sera lancé et l'ensemble des messages publiés par les noeuds seront enregistrés dans un rosbag compressé. Si `encrypt:=true`, le programme **rosbag record** ne compressera pas les rosbag car c'est à l'encryptor de s'en occuper.
+> - si **true**, le programme **rosbag record** sera lancé et l'ensemble des messages publiés par les noeuds seront enregistrés dans un rosbag compressé. Si `encrypt:=true`, la compression est faite à l'intérieur des fichiers `.mcap` (preset `zstd_fast`) : une fois déchiffrés, ils sont directement lisibles.
 
 > **encrypt** : str
 > - défaut: **"false"**
-> - si **true**, [le noeud encryptor](#encryptorpy) sera lancé pour compresser et encrypter les bags. Ne peut-être utilisé qu'avec `record:=true`.
+> - si **true**, les bags seront chiffrés par [**cyclosafe-encryptor.service**](../../setup/systemd/README.md#cyclosafe-encryptorservice), qui doit être actif. L'enregistrement doit se trouver dans **$CYCLOSAFE_RECORD**.
+> - si **false**, un fichier `.no_encryption` est créé dans le dossier de l'enregistrement pour qu'il reste en clair.
 
 > **out_path** : str
 > - défaut: **""**
@@ -348,7 +297,7 @@ La structure de [**cyclosafe.launch.py**](launch/cyclosafe.launch.py) n'est pas 
 3. **Prise du start_time**, valeur qui sera transmise en paramètre à chacun des noeuds lancés
 4. **Optionnel si l'argument record** est à **true** : 
       - lancement de l'enregistrement du rosbag avec `ros2 bag record`.
-      - si `encrypt:=true` : lancement du noeud encryptor pour compresser et encrypter les rosbag.
+      - si `encrypt:=false` : création du fichier `.no_encryption`, pour que l'enregistrement ne soit pas chiffré.
 5. **Lancement de chaque noeud** à partir de la liste des capteurs importée depuis **config.py**
    - les noeuds avec **enable=false** sont ignorés
    - **start_time** est transmis à chaque noeud

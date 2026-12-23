@@ -24,7 +24,7 @@ Il lance le script [`launch_wrapper.sh`](../../scripts/launch_wrapper.sh). Il s'
 
 > **Note** : ce service est dépendant du bon fonctionnement de [**gpiod.service**](#gpiodservice). Il démarre après [**gpsd.service et chrony.service**](#synchronisation-de-lheure-gpsd--chrony) et attend jusqu'à ~2 min (`chronyc waitsync`) que l'heure soit synchronisée par le GPS avant de lancer les mesures. Sans fix GPS dans ce délai, les mesures démarrent quand même.
 
-> Si l'enregistrement (`ros2 bag record`) ou l'encryptor s'arrête, le service est relancé, sans limite du nombre d'essais. Un capteur en panne est relancé seul, sans interrompre les autres.
+> Si l'enregistrement (`ros2 bag record`) s'arrête, le service est relancé, sans limite du nombre d'essais. Un capteur en panne est relancé seul, sans interrompre les autres.
 
 ### Fermeture : SIGINT
 
@@ -56,6 +56,34 @@ Il est crucial que ce service démarre correctement car le script est responsabl
 - du monitoring de la tension de la batterie
 - du monitoring de l'espace restant sur la carte SD
 - de l'arrêt propre de cyclosafed.service
+
+## cyclosafe-encryptor.service
+
+Lance le script [**encryptor.py**](../../scripts/encryptor.py), qui chiffre les bags avec [**age**](https://age-encryption.org) (`sudo apt install age`). Il est indépendant de ROS et de **cyclosafed.service** : s'il s'arrête, l'enregistrement continue et le service est relancé.
+
+- parcourt tous les enregistrements de `CYCLOSAFE_RECORD` toutes les 5s. Un `.mcap` laissé en clair par une coupure d'alimentation est donc chiffré au démarrage suivant.
+- un fichier est chiffré dès que plus aucun programme ne l'utilise : `bag_0.mcap` est remplacé par `bag_0.mcap.age`. L'original n'est supprimé qu'une fois le fichier chiffré écrit sur le disque.
+- ignore les enregistrements contenant un fichier `.no_encryption` (créé avec `encrypt:=false`).
+- à l'extinction, il est arrêté après **cyclosafed.service** et chiffre le dernier bag (60s au maximum).
+- ne fait rien si `ENCRYPTION` est différent de `1`.
+
+Les erreurs sont écrites dans ***$CYCLOSAFE_LOGS/cyclosafe.log***. **En cas d'erreur (age absent, clé invalide, disque plein), les bags restent en clair.**
+
+> Les bags sont écrits en clair sur la carte SD avant d'être chiffrés. Le contenu des fichiers supprimés peut potentiellement être récupéré sur la carte.
+
+### Clés
+
+[**recipients.txt**](../recipients.txt) contient les clés publiques, une par ligne. N'importe laquelle des clés privées correspondantes permet de déchiffrer. Il contient par défaut la clé RSA du projet.
+
+Pour ajouter une clé, par exemple de secours, sur un PC et **jamais sur le raspberry** :
+
+~~~
+age-keygen -o private_key.txt             # affiche la clé publique (age1...) à ajouter dans recipients.txt
+age -p -o private_key.age private_key.txt # protège la clé privée par une passphrase
+rm private_key.txt
+~~~
+
+Une clé ajoutée ne permet de lire que les enregistrements chiffrés après son ajout. **Si toutes les clés privées sont perdues, les enregistrements le sont aussi.**
 
 ## Watchdog matériel
 

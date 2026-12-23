@@ -180,6 +180,12 @@ if ! sudo apt-get install -y gpsd gpsd-clients pps-tools chrony python3-gps; the
   warning "Failed to install gpsd/chrony, GPS node and time synchronisation will not work"
 fi
 
+info "Installing age, used to encrypt the records"
+
+if ! sudo apt-get install -y age; then
+  warning "Failed to install age, the records will not be encrypted"
+fi
+
 info "Building ROS packages"
 
 if ! colcon build --symlink-install --parallel-workers=2; then

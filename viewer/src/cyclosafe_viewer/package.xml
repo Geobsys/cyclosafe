@@ -19,7 +19,6 @@
   <depend>rclpy</depend>
   <depend>gps_msgs</depend>
   <depend>python3-rich</depend>
-  <depend>python3-cryptography</depend>
   <depend>mcap-ros2-support</depend>
 
   <export>

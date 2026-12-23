@@ -1,0 +1,3 @@
+# Public keys able to decrypt the records, one per line (age1... or ssh-rsa/ssh-ed25519).
+# Any one of the matching private keys is enough: add a second one as a backup.
+ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQDt7ImMssi2FI/MIohUDa4KIHYfbRyN2ACMF1A/7w0dF0ybm7vr9tdH1sggyQovYDibqHhb1nTch/jUr986fZGRvuFUWSm2b0tuyZwQnbIG1su7uWUQjVQF7Zenh2luFsOLpQ6TkddjledenZ7OP4awrAuYZjWyQVYLUXPLgwGYIHVQ5T/8TENwdU4ug2Lca3Zi2vmF14mVhlWh3NkkSNyHEQJYhaYjfolHopqDpbU0xduuIBahvT64XM/XMGV56B8H4GWswr1zNxA/S5vyux5FckdHHcinxfl/s+FUwVkSGmQHFjF6Rt5Myx/nYIj2iaRrbv3GKUnhS8lJaVf12l9z

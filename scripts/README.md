@@ -21,10 +21,7 @@ Contient des scripts et utilitaires destinés à faciliter la récupération des
   - [Usage](#usage-3)
   - [Exemple](#exemple-2)
   - [Paramètres](#paramètres-3)
-- [decryptor.py](#decryptorpy)
-  - [Usage](#usage-4)
-  - [Exemple](#exemple-3)
-  - [Paramètres](#paramètres-4)
+- [Déchiffrement](#déchiffrement)
 - [Diagramme UML du projet (section cyclosafe/scripts)](#diagramme-uml-du-projet-section-cyclosafescripts)
 
 # sd_flash.sh
@@ -60,6 +57,8 @@ Il est nécessaire de préciser l'une des deux options d'import (**-u** en ssh o
 
 Ce script a besoin pour fonctionner d'être lancé dans un environnement ou ROS2 est installé et sourcé.
 Il est donc fortement recommandé de suivre les instructions d'installation [de ROS2 et de l'environnement cyclosafe](../viewer/README.md#installation).
+
+[**age**](#déchiffrement) est nécessaire pour importer des enregistrements chiffrés.
 
 ## Usage
 
@@ -436,114 +435,25 @@ Le script traite les types de messages suivants :
 
 Les images sont sauvegardées de manière asynchrone pour optimiser les performances, et le script gère automatiquement les différents formats d'encodage d'images.
 
-# decryptor.py
+# Déchiffrement
 
-Utilitaire de déchiffrement et décompression pour les fichiers de bags ROS chiffrés. Compatible avec le chiffrement hybride RSA+AES et la compression zstd.
+Les bags chiffrés (`.mcap.age`) sont déchiffrés automatiquement par [**import_recordings.py**](#import_recordingspy). La clé privée est lue au chemin indiqué par `PRIVATE_KEY_PATH` (défini dans ***viewer/setup/.env***). Si elle est protégée par age, la passphrase n'est demandée qu'une fois.
 
-## Usage
-
-~~~
-$ python3 ./decryptor.py --help
-usage: decryptor.py [-h] --private-key PRIVATE_KEY [--file FILE] [--directory DIRECTORY] 
-                    [--output-dir OUTPUT_DIR] [--verify] [--info] [--verbose]
-
-ROS bag file decryptor
-
-options:
-  -h, --help            show this help message and exit
-  --private-key PRIVATE_KEY
-                        Path to private key
-  --file FILE           Encrypted file to decrypt
-  --directory DIRECTORY
-                        Directory containing encrypted files
-  --output-dir OUTPUT_DIR
-                        Output directory for decrypted files
-  --verify              Verify file integrity only
-  --info                Show info of encrypted files
-  --verbose, -v         Verbose mode
-~~~
-
-## Exemple
+Nécessite [**age**](https://age-encryption.org) :
 
 ~~~
-$ python3 ./decryptor.py --private-key private_key.pem --file ~/data/encrypted/bag_0.mcap.enc
-2025-08-19 14:32:15,123 - INFO - Private key successfully loaded
-2025-08-19 14:32:15,247 - INFO - Decrypted file saved: /home/user/data/encrypted/bag_0.mcap
-Decrypted file: /home/user/data/encrypted/bag_0.mcap
-
-$ python3 ./decryptor.py --private-key private_key.pem --directory ~/data/encrypted/ --output-dir ~/data/decrypted/
-2025-08-19 14:33:02,456 - INFO - Private key successfully loaded
-2025-08-19 14:33:02,789 - INFO - Decrypted file saved: /home/user/data/decrypted/bag_0.mcap
-2025-08-19 14:33:03,012 - INFO - Decrypted file saved: /home/user/data/decrypted/bag_1.mcap
-2025-08-19 14:33:03,234 - INFO - Decryption finished: 2/2 files
-Decryption finished: 2 files processed
-  - /home/user/data/decrypted/bag_0.mcap
-  - /home/user/data/decrypted/bag_1.mcap
+sudo apt install age
 ~~~
 
-**Vérification d'intégrité :**
-~~~
-$ python3 ./decryptor.py --private-key private_key.pem --file bag_0.mcap.enc --verify
-Verification of bag_0.mcap.enc: Valid file
+Pour déchiffrer un seul fichier. En cas d'erreur, le fichier de sortie est incomplet et ne doit pas être utilisé :
 
-$ python3 ./decryptor.py --private-key private_key.pem --directory ~/data/encrypted/ --verify
-Verification of bag_0.mcap.enc: Valid file
-Verification of bag_1.mcap.enc: Valid file
+~~~
+age -d -i private_key.pem -o bag_0.mcap bag_0.mcap.age
 ~~~
 
-**Information sur les fichiers chiffrés :**
-~~~
-$ python3 ./decryptor.py --private-key private_key.pem --file bag_0.mcap.enc --info
-Encrypted file info: bag_0.mcap.enc
-  Original name: bag_0.mcap
-  Encryption method: RSA-OAEP + AES-256-CBC
-  Compression method: zstd
-  Timestamp: 2025-08-19T14:30:12.456789
-  Encrypted key size: 256 bytes
-  IV size: 16 bytes
-  Encrypted data size: 15728640 bytes
-~~~
+Voir [**la gestion des clés**](../core/setup/systemd/README.md#clés).
 
-## Paramètres
-
-> **--private-key**
-> 	- **obligatoire**
-> 	- chemin vers la clé privée RSA au format PEM pour le déchiffrement
-
-> **--file**
-> 	- **optionnel**
-> 	- chemin vers un fichier .enc à déchiffrer
-> 	- mutuellement exclusif avec --directory
-
-> **--directory**
-> 	- **optionnel**
-> 	- répertoire contenant les fichiers .enc à déchiffrer
-> 	- mutuellement exclusif avec --file
-
-> **--output-dir**
-> 	- **optionnel**
-> 	- **par défaut** : même répertoire que les fichiers chiffrés
-> 	- répertoire de sortie pour les fichiers déchiffrés
-
-> **--verify**
-> 	- **optionnel**
-> 	- vérifie uniquement l'intégrité des fichiers chiffrés sans les déchiffrer
-
-> **--info**
-> 	- **optionnel**
-> 	- affiche les métadonnées des fichiers chiffrés sans les déchiffrer
-
-> **--verbose**
-> 	- **optionnel**
-> 	- **par défaut** : false
-> 	- active les logs détaillés pour le débogage
-
-Le script supporte le déchiffrement de fichiers utilisant :
-- **Chiffrement hybride** : RSA-OAEP pour la clé AES + AES-256-CBC pour les données
-- **Compression** : décompression automatique zstd
-- **Intégrité** : vérification des métadonnées et de la structure des fichiers chiffrés
-
-Le processus de déchiffrement supprime automatiquement les métadonnées de chiffrement et restaure le fichier original dans son format natif.
+> L'ancien format `.mcap.enc` n'est plus pris en charge. Pour lire ces enregistrements, utiliser les scripts du commit `1eba50c`.
 
 # Diagramme UML du projet (section cyclosafe/scripts)
 

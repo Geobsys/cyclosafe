@@ -13,6 +13,7 @@
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
 import argparse
+import functools
 import os
 import subprocess
 import sys
@@ -21,7 +22,6 @@ import getpass
 import logging
 import shutil
 from rich.logging import RichHandler
-from decryptor import ROSBagDecryptor
 from bag_converter import RosBagExporter
 import time
 
@@ -229,18 +229,55 @@ def repair_bag(bag_folder: str) -> bool:
 		logger.error(f"Error repairing bag in {bag_folder}: {e}")
 	return False
 
-def decrypt_bag_folder(decryptor, bag_folder):
-	"""Decrypt every .enc folder in bag_folder. Return True for success"""
-	encrypted_files = glob.glob(os.path.join(bag_folder, "*.mcap.enc"))
+@functools.lru_cache(maxsize=1)
+def load_private_key(path: str) -> bytes:
+	"""Read the private key. If it is protected by age, the passphrase is only asked once"""
+	with open(path, 'rb') as f:
+		key = f.read()
+	if key.startswith((b"age-encryption.org/", b"-----BEGIN AGE ENCRYPTED FILE-----")):
+		key = subprocess.run(["age", "--decrypt", path], check=True, stdout=subprocess.PIPE).stdout
+	return key
+
+def decrypt_file(path: str, private_key: bytes):
+	"""Decrypt bag_0.mcap.age to bag_0.mcap. Raise an exception if the file is corrupted"""
+	output = path.removesuffix(".age")
+	tmp = output + ".tmp"
+	try:
+		# The key goes through stdin, so that it is never written unprotected on the disk
+		result = subprocess.run(["age", "--decrypt", "--identity", "-", "--output", tmp, path],
+			input=private_key, stderr=subprocess.PIPE)
+		if result.returncode != 0:
+			raise RuntimeError(result.stderr.decode().strip())
+		os.replace(tmp, output)
+	finally:
+		if os.path.exists(tmp):
+			os.remove(tmp)
+
+def decrypt_bag_folder(bag_folder: str) -> bool:
+	"""Decrypt every .age file in bag_folder. Return True for success"""
+	if glob.glob(os.path.join(bag_folder, "*.mcap.enc")):
+		logger.error(f"{bag_folder} uses the old .enc format, only supported by the scripts of the commit 1eba50c")
+		return False
+	encrypted_files = sorted(glob.glob(os.path.join(bag_folder, "*.mcap.age")))
+	# Already decrypted by a previous import
+	encrypted_files = [file for file in encrypted_files if not os.path.exists(file.removesuffix(".age"))]
+	if not encrypted_files:
+		return True
+	private_key_path = os.getenv("PRIVATE_KEY_PATH")
+	if private_key_path is None:
+		logger.error(f"PRIVATE_KEY_PATH is not defined. Cannot decrypt files in {bag_folder}")
+		return False
+	try:
+		private_key = load_private_key(private_key_path)
+	except Exception as e:
+		logger.error(f"Failed to load the private key {private_key_path}: {e}")
+		return False
 	success = True
 	for file in encrypted_files:
 		try:
-			result, error = decryptor.verify_file_integrity(file)
-			if result == False:
-				raise Exception(f"Verifying file integrity: {error}")
-			decryptor.decrypt_file(file)
+			decrypt_file(file, private_key)
 		except Exception as e:
-			logger.error(f"Decrypter: file integrity check failed for {file}: {e}")
+			logger.error(f"Failed to decrypt {file}: {e}")
 			success = False
 	return success
 
@@ -257,7 +294,7 @@ def clean_local_bag_directory(record_dir):
 		return False
 
 def process_single_record(record, output_dir, hostname=None, password=None, is_copy=False, clean=False, skip_conversion=False) -> bool:
-	"""Process a single record: import/copy -> decrypt + decompress -> repair -> convert -> MCAP to CSV conversion -> clean (if enabled)."""
+	"""Process a single record: import/copy -> decrypt -> repair -> convert -> MCAP to CSV conversion -> clean (if enabled)."""
 	record_name = os.path.basename(record)
 	logger.info(f"Processing record: {record_name}")
 	
@@ -277,13 +314,8 @@ def process_single_record(record, output_dir, hostname=None, password=None, is_c
 	if record_name == "logs":
 		return True
 	
-	# Step 2: Decrypt and decompress bags
-	private_key_path = os.getenv("PRIVATE_KEY_PATH")
-	if private_key_path == None:
-		logger.error(f"Private key path not specified. Cannot decrypt files in {record_name}")
-		return False
-	decryptor = ROSBagDecryptor(private_key_path)
-	if decrypt_bag_folder(decryptor, os.path.join(target_dir, 'bag')) == False:
+	# Step 2: Decrypt bags
+	if decrypt_bag_folder(os.path.join(target_dir, 'bag')) == False:
 		return False
 
 	# Step 3: Convert ROS bags (includes repair if needed)
@@ -320,7 +352,7 @@ def main():
 
 	if os.environ.get("PRIVATE_KEY_PATH") is None:
 		logger.warning("[WARNING]: variable PRIVATE_KEY_PATH is not defined in env. "
-			"This is needed to decrypt imported data. The script will not run until the end. "
+			"This is needed to import encrypted records. "
 			"Starting in 3s... Ctrl-C to terminate.")
 		time.sleep(3)
 

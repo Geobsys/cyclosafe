@@ -49,7 +49,7 @@ launch_args = [
     DeclareLaunchArgument('log_level', default_value=TextSubstitution(text="info"), description="Log level for all nodes"),
     DeclareLaunchArgument('record', default_value=TextSubstitution(text="false"), description="Capture every topic in a bag"),
     DeclareLaunchArgument('config', default_value=TextSubstitution(text=""), description="Optional path to a custom config file containing sensors_list"),
-    DeclareLaunchArgument('encrypt', default_value=TextSubstitution(text="false"), description="Encrypt and compress bags as they are created"),
+    DeclareLaunchArgument('encrypt', default_value=TextSubstitution(text="false"), description="Let cyclosafe-encryptor.service encrypt the bags"),
 ]
 
 def setup_directory(parent_dir: str, time_start: float) -> str:
@@ -94,29 +94,22 @@ def launch_setup(context):
     ld = []
     if record:
         path = setup_directory(parent_dir, time_start)
+        if not encrypt:
+            # Tells cyclosafe-encryptor.service to leave this record as it is
+            open(os.path.join(path, ".no_encryption"), "w").close()
+        elif os.path.realpath(os.path.dirname(path)) != os.path.realpath(os.getenv("CYCLOSAFE_RECORD", "")):
+            print(f"Warning: {path} is outside of CYCLOSAFE_RECORD, its bags will NOT be encrypted")
         ld.extend([SetEnvironmentVariable(name='ROS_LOG_DIR', value=os.path.join(path, "logs"))])
         ld.extend([
                 ExecuteProcess(
-                    cmd=['ros2', 'bag', 'record', '-a', '-b', '50000000', '-o', os.path.join(path, "bag")] if encrypt
+                    # When encrypted, compression is done inside of the mcap files: they can be read as is once decrypted
+                    cmd=['ros2', 'bag', 'record', '-a', '-b', '50000000', '--storage-preset-profile', 'zstd_fast', '-o', os.path.join(path, "bag")] if encrypt
                         else ['ros2', 'bag', 'record', '-a', '-b', '50000000', '--compression-mode', 'file', '--compression-format', 'zstd', '-o', os.path.join(path, "bag")],
                     output='screen',
                     # Never keep running without recording: everything is restarted by systemd
                     on_exit=Shutdown(reason='the recorder exited')
                 )
         ])
-        if encrypt:
-            ld.extend([TimerAction(period=3.0,actions=[Node(
-                        package="cyclosafe",
-                        executable="encryptor",
-                        output='screen',
-                        emulate_tty=True,
-                        parameters=[{
-                            'watch_dir': os.path.join(path, "bag"),
-                            'delete_raw_bag': True
-                        }],
-                        on_exit=Shutdown(reason='the encryptor exited'),
-                        # arguments=['--ros-args', '--log-level', 'debug'],
-                    )])])
     for sensor in sensors_list:
         if sensor.enable == False:
             continue
