@@ -22,7 +22,7 @@ S'il est activé (**sudo systemctl enable cyclosafed.service**), les mesures son
 
 Il lance le script [`launch_wrapper.sh`](../../scripts/launch_wrapper.sh). Il s'agit d'un wrapper pour sourcer l'environnement ROS et executer la commande `ros2 launch cyclosafe cyclosafe.launch.py record:=true`.
 
-> **Note** : ce service est dépendant du bon fonctionnement de [**gpiod.service**](#gpiodservice). Il démarre après [**gpsd.service et chrony.service**](#synchronisation-de-lheure-gpsd--chrony) et attend jusqu'à ~2 min (`chronyc waitsync`) que l'heure soit synchronisée par le GPS avant de lancer les mesures. Sans fix GPS dans ce délai, les mesures démarrent quand même.
+> **Note** : ce service lance aussi [**gpiod.service**](#gpiodservice), mais continue de fonctionner si celui-ci s'arrête. Il démarre après [**gpsd.service et chrony.service**](#synchronisation-de-lheure-gpsd--chrony) et attend jusqu'à ~2 min (`chronyc waitsync`) que l'heure soit synchronisée par le GPS avant de lancer les mesures. Sans fix GPS dans ce délai, les mesures démarrent quand même.
 
 > Si l'enregistrement (`ros2 bag record`) s'arrête, le service est relancé, sans limite du nombre d'essais. Un capteur en panne est relancé seul, sans interrompre les autres.
 
