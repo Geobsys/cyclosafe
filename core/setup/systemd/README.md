@@ -43,7 +43,7 @@ Lors d'une fermeture brutale causée par un timeout de la procédure d'arrêt (d
 
 **SHUTDOWN_DELAY** : ajuste le temps imparti à l'arrêt normal du service avant de lui envoyer un **SIGTERM** ou un **SIGKILL** (causant une probable corruption de données). ***TimeoutStopSec*** étant défini à **SHUTDOWN_DELAY + 1**.
 
-**CYCLOSAFE_RECORD** : définit le répertoire où les enregistrements sont sauvegardés
+**CYCLOSAFE_RECORD** : définit le répertoire où les enregistrements sont sauvegardés. S'il se trouve sur une partition déclarée dans ***/etc/fstab***, **cyclosafed.service** et **cyclosafe-encryptor.service** ne démarrent pas tant qu'elle n'est pas montée (`RequiresMountsFor`). Le chemin est écrit dans les services à leur installation : les réinstaller s'il change.
 
 ## gpiod.service
 

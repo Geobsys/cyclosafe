@@ -40,6 +40,8 @@ Description=cyclosafe daemon
 After=gpiod.service gpsd.service chrony.service
 Requires=gpiod.service
 Wants=gpsd.service chrony.service
+# Do not start if the partition of the records is declared in fstab but can't be mounted
+RequiresMountsFor=$CYCLOSAFE_RECORD
 StartLimitIntervalSec=0
 
 [Service]
@@ -95,6 +97,8 @@ cat << EOF | sudo tee /etc/systemd/system/cyclosafe-encryptor.service
 Description=cyclosafe bags encryption
 # Services are stopped in reverse order: the last bag is closed before the final pass
 Before=cyclosafed.service
+# Do not start if the partition of the records is declared in fstab but can't be mounted
+RequiresMountsFor=$CYCLOSAFE_RECORD
 StartLimitIntervalSec=0
 
 [Service]

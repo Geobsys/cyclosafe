@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Crerated on Tue Aug 05 2025
-# Updated on Mon Oct 26 2026
+# Updated on Wed Dec 23 2026
 #
 # This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -49,6 +49,9 @@ def env_number(name, default):
 LOW_BATTERY_PERCENT = env_number("LOW_BATTERY_PERCENT", 0.2)
 
 LOW_STORAGE_TRESHOLD = env_number("LOW_STORAGE_TRESHOLD", 512)
+
+# The records may be on their own partition
+RECORD_PATH = os.getenv("CYCLOSAFE_RECORD") or "/"
 
 class GPIOController():
 	def __init__(self):
@@ -119,7 +122,7 @@ class GPIOController():
 
 	def check_sd_card(self) -> bool:
 		import psutil
-		usage = psutil.disk_usage("/")
+		usage = psutil.disk_usage(RECORD_PATH)
 		mb_available = usage.free / 1024 / 1024
 		self.storage_percent = usage.percent
 		self.storage_free_gb = usage.free / 1024 / 1024 / 1024

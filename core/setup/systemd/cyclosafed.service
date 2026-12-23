@@ -3,6 +3,8 @@ Description=cyclosafe daemon
 After=gpiod.service gpsd.service chrony.service
 Requires=gpiod.service
 Wants=gpsd.service chrony.service
+# Do not start if the partition of the records is declared in fstab but can't be mounted
+RequiresMountsFor=/home/cyclosafe/data
 StartLimitIntervalSec=0
 
 [Service]

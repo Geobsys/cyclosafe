@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -28,7 +28,9 @@ log() {
 }
 
 # Vérification de l'espace disque disponible
-DISK_USAGE=$(df -BM / | awk 'NR==2{print $4}' | sed 's/M//')
+# The records may be on their own partition
+mkdir -p "$CYCLOSAFE_RECORD"
+DISK_USAGE=$(df -BM "$CYCLOSAFE_RECORD" | awk 'NR==2{print $4}' | sed 's/M//')
 RECORD_OPTION="true"
 
 if [ "$ENCRYPTION" = "1" ]; then
