@@ -82,6 +82,7 @@ class GPSConverterNode(Node):
 			fix.status = msg.status
 			fix.latitude = msg.latitude if not math.isnan(fix.latitude) else fix.latitude
 			fix.longitude = msg.longitude if not math.isnan(fix.longitude) else fix.longitude
+			fix.altitude = msg.altitude
 			self.publisher.publish(fix)
 
 			if self.gpx_enabled:

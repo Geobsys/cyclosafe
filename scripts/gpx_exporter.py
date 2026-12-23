@@ -72,8 +72,10 @@ def create_gpx_footer():
 def create_gpx_point(lat, lon, ele=0.0, time=None):
 	"""Crée un point GPX à partir des coordonnées"""
 	time_str = f"<time>{time}</time>" if time else ""
+	# No altitude with a 2D fix: "nan" is not a valid GPX value
+	ele_str = "" if math.isnan(ele) else f"<ele>{ele}</ele>"
 	return f"""            <trkpt lat="{lat}" lon="{lon}">
-				<ele>{ele}</ele>
+				{ele_str}
 				{time_str}
 			</trkpt>
 """
