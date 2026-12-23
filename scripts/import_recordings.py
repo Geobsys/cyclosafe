@@ -86,7 +86,8 @@ def get_local_records(source_path):
 	"""Get list of record directories from local source path."""
 	logger.info(f"Looking for record directories in {source_path}...")
 	try:
-		entries = os.listdir(source_path)
+		# lost+found: exists when the records have their own partition
+		entries = [entry for entry in os.listdir(source_path) if entry != "lost+found"]
 		records = [os.path.join(source_path, entry) for entry in entries if os.path.isdir(os.path.join(source_path, entry))]
 		
 		if not records:

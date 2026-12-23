@@ -1,5 +1,7 @@
 [Unit]
 Description=gpio daemon controlling screen and battery monitoring
+# The logs are on the partition of the records, if there is one. Start even if it is damaged.
+WantsMountsFor=@CYCLOSAFE_RECORD@
 StartLimitIntervalSec=0
 
 [Service]

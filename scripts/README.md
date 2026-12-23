@@ -91,7 +91,7 @@ options:
 ~~~
 
 - `-x` : nettoie les fichiers de transition après la fin de chaque conversion afin de minimiser l'espace occupé sur l'hôte
-- `-c /dev/media/sda1/home/cyclosafe/data/` : importer les bags depuis le chemin donné sur la carte SD.
+- `-c /dev/media/sda1/home/cyclosafe/data/` : importer les bags depuis le chemin donné sur la carte SD. Si la carte a une partition `cyclosafe-data`, utiliser directement son point de montage (généralement `/media/$USER/cyclosafe-data/`).
 - `-o ~/data/test/` : exporte les enregistrements vers le dossier de sortie `~/data/test/` 
 
 ### Exporter en SSH

@@ -104,8 +104,12 @@ services=(gpsd.service chrony.service gpiod.service cyclosafe-encryptor.service)
 if [ "$IMAGE_BUILD" = "1" ]; then
   # Without host keys, sshd does not start
   sudo cp "$parent_path/cyclosafe-firstboot.service" /etc/systemd/system/
+  if ! install_service cyclosafe-data-partition.service; then
+    error "Failed to install cyclosafe-data-partition.service"
+    exit 1
+  fi
   # The devices must record without any manual step
-  services+=(cyclosafe-firstboot.service cyclosafed.service)
+  services+=(cyclosafe-firstboot.service cyclosafe-data-partition.service cyclosafed.service)
 fi
 
 if ! sudo systemctl enable "${services[@]}"; then

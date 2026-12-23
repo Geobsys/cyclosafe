@@ -8,6 +8,7 @@
   - install.sh: added `--image` option to prepare an SD card image from a chroot
   - configure_eeprom.sh: checks and configures the EEPROM, once per device
   - cyclosafe-firstboot.service: creates the SSH keys at the first boot of an image
+  - data_partition.sh: with an image, creates a separate partition for the records at the first boot
   - setup_services.sh: the system logs are kept after a reboot (30MB at most)
   - setup_services.sh: installs `fake-hwclock`, to keep the records in order when there is no GPS fix
 

@@ -167,6 +167,11 @@ if [ $USED_SPACE_BYTES -eq 0 ]; then
 fi
 
 USED_SPACE_MB=$((USED_SPACE_BYTES / 1024 / 1024))
+# Au premier démarrage, le système est agrandi à 12 Go (voir core/scripts/data_partition.sh)
+SYSTEM_SPACE_MB=$((12288 + 528))
+if [ $USED_SPACE_MB -lt $SYSTEM_SPACE_MB ] && [ $((TOTAL_SD_SIZE_MB - SYSTEM_SPACE_MB)) -ge 2048 ]; then
+    USED_SPACE_MB=$SYSTEM_SPACE_MB
+fi
 AVAILABLE_SPACE_MB=$((TOTAL_SD_SIZE_MB - USED_SPACE_MB))
 
 echo "📈 Espace total: ${TOTAL_SD_SIZE_MB} MB"

@@ -56,6 +56,9 @@ def find_bags(record_dir: Path) -> list:
 		# "latest" is a link to one of the other records
 		if record.is_symlink() or not record.is_dir():
 			continue
+		# Only readable by root, exists when the records have their own partition
+		if record.name == 'lost+found':
+			continue
 		if (record / NO_ENCRYPTION_MARKER).exists():
 			continue
 		bags.extend(sorted((record / 'bag').glob('*.mcap')))

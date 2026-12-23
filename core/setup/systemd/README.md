@@ -86,6 +86,21 @@ Une clé ajoutée ne permet de lire que les enregistrements chiffrés après son
 
 Installé uniquement dans une image SD (voir [**install.sh --image**](../README.md#préparer-une-image-sd--installsh---image)). Crée les clés SSH au premier démarrage, pour qu'elles soient différentes sur chaque carte. Ne fait rien si elles existent déjà.
 
+## cyclosafe-data-partition.service
+
+Installé uniquement dans une image SD. Au premier démarrage, lance [**data_partition.sh**](../../scripts/data_partition.sh) avant les autres services :
+
+- agrandit la partition du système à 12 Go
+- crée avec le reste de la carte SD une partition ext4 nommée `cyclosafe-data`, montée sur `CYCLOSAFE_RECORD` par ***/etc/fstab***
+
+Remplir la carte avec des enregistrements ne peut ainsi pas bloquer le système. S'il reste moins de 2 Go pour les enregistrements (carte de moins de 16 Go), toute la carte est donnée au système, sans partition séparée.
+
+En cas de coupure d'alimentation, l'opération est reprise au démarrage suivant. Le script ne touche jamais à une partition existante qu'il n'a pas créée.
+
+> Pour lire les enregistrements en branchant la carte SD sur un PC, ouvrir la partition `cyclosafe-data` et non `rootfs`.
+
+> Une carte déjà installée n'est pas modifiée : la flasher avec une nouvelle image, après avoir importé ses enregistrements.
+
 ## Watchdog matériel
 
 Si le système est complètement figé (noyau ou systemd), le bouton d'extinction ne peut plus fonctionner. Le watchdog matériel du raspberry redémarre alors la carte au bout de 15s. Configuration dans ***/etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf*** (copie de [**cyclosafe-watchdog.conf**](cyclosafe-watchdog.conf)), installée par `setup_services.sh`.

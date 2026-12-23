@@ -39,7 +39,7 @@ xz -dc cyclosafe_firmware.img.xz | sudo dd of=/dev/sdX bs=4M status=progress && 
 
 Le script [**sd_flash.sh**](../scripts/README.md#sd_flashsh) fait la même chose en demandant une confirmation avant d'effacer la carte.
 
-Au premier démarrage de la carte sur un raspberry, la taille de la partition sera étendu automatiquement en fonction de l'espace disponible sur la carte SD et les mesures démarreront aussitôt.
+Au premier démarrage de la carte sur un raspberry, la partition du système est agrandie à 12 Go et le reste de la carte SD devient la partition des enregistrements (`cyclosafe-data`). Les mesures démarrent aussitôt. Voir [**cyclosafe-data-partition.service**](setup/systemd/README.md#cyclosafe-data-partitionservice).
 
 ## Installation (sans l'image du firmware)
 

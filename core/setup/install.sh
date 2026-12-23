@@ -78,6 +78,15 @@ fi
 sudo mkdir -p /etc/modules-load.d
 echo i2c-dev | sudo tee /etc/modules-load.d/cyclosafe-i2c.conf > /dev/null || exit 1
 
+if [ "$IMAGE_BUILD" = "1" ]; then
+  # Raspberry Pi OS would give the whole SD card to the system: done by data_partition.sh instead
+  sudo sed -i -E 's/(^| )resize( |$)/\2/' /boot/firmware/cmdline.txt || exit 1
+  if ! sudo apt-get install -y fdisk e2fsprogs; then
+    error "Failed to install the partitioning tools"
+    exit 1
+  fi
+fi
+
 if [ "$IMAGE_BUILD" != "1" ]; then
   # Same effect as ipv6.disable=1, without waiting for the reboot: ipv6 breaks some downloads
   sudo sysctl -q -w net.ipv6.conf.all.disable_ipv6=1 2> /dev/null

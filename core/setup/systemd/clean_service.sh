@@ -5,8 +5,8 @@ if [ "$EUID" -ne 0 ]; then
   exit 1
 fi
 
-# cyclosafe-firstboot is only installed in an SD card image
-for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service cyclosafe-firstboot.service; do
+# cyclosafe-firstboot and cyclosafe-data-partition are only installed in an SD card image
+for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service cyclosafe-firstboot.service cyclosafe-data-partition.service; do
   [ -f "/etc/systemd/system/$service" ] || continue
   # The unit file is needed to stop and disable the service
   systemctl disable --now "$service"
