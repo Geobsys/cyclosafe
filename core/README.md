@@ -61,6 +61,10 @@ Installation complète
 ./setup/install.sh
 ~~~
 
+Si le script le demande à la fin, redémarrez le raspberry : les services ne démarrent qu'à ce moment là.
+
+Pour préparer une image SD à flasher sur plusieurs raspberry, voir [**install.sh --image**](setup/README.md#préparer-une-image-sd--installsh---image).
+
 > **CM4** : l'EEPROM doit aussi être configurée, une fois par module et depuis un PC. Voir [**setup/README**](setup/README.md).
 
 Pour configurer les services seulement

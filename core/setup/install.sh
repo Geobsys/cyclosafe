@@ -11,71 +11,34 @@
 # license as circulated by CEA, CNRS and INRIA at:
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
-function color() {
-  if [ "$#" -ne 2 ] ; then
-    echo "[ERROR] color <color-name> <text> expected two arguments, but got $#" >&2
-    return 1
-  fi
+# Usage: ./install.sh          install everything on a running raspberry pi
+#        ./install.sh --image  prepare an SD card image, from a chroot (no hardware access)
 
-  local -r colorName="$1"
-  local -r message="$2"
-
-  local colorCode="0;37"
-  case "${colorName,,}" in
-    black          ) colorCode='0;30' ;;
-    red            ) colorCode='0;31' ;;
-    green          ) colorCode='0;32' ;;
-    yellow         ) colorCode='0;33' ;;
-    blue           ) colorCode='0;34' ;;
-    magenta        ) colorCode='0;35' ;;
-    cyan           ) colorCode='0;36' ;;
-    white          ) colorCode='0;37' ;;
-    bright_black   ) colorCode='0;90' ;;
-    bright_red     ) colorCode='0;91' ;;
-    bright_green   ) colorCode='0;92' ;;
-    bright_yellow  ) colorCode='0;93' ;;
-    bright_blue    ) colorCode='0;94' ;;
-    bright_magenta ) colorCode='0;95' ;;
-    bright_cyan    ) colorCode='0;96' ;;
-    bright_white   ) colorCode='0;97' ;;
-    gray           ) colorCode='0;90' ;;
-    *              ) colorCode='0;37' ;;
-  esac
-
-  echo -e "\e[${colorCode}m${message}\e[0m"
-}
-
-function info() {
-  echo "$(color green '[INFO]')" "$1"
-}
-
-function error() {
-  echo "$(color red '[ERROR]')" "$1" >&2
-}
-
-function warning() {
-  echo "$(color yellow '[WARNING]')" "$1"
-}
+case "$1" in
+  "") ;;
+  --image) export CYCLOSAFE_IMAGE_BUILD=1 ;;
+  *) echo "Usage: $0 [--image]" >&2; exit 1 ;;
+esac
 
 parent_path=$( cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P )
 cd "$parent_path" || exit 1
+source ./common.sh
 
 if [ "$EUID" -eq 0 ]; then
   error "This script must be run as normal user."
   exit 1
 fi
 
-info "Please log in"
-sudo -v || exit 1
+require_sudo || exit 1
+export DEBIAN_FRONTEND=noninteractive
 
-if ! uname -a | grep -q rpi; then
+if [ "$IMAGE_BUILD" != "1" ] && ! is_raspberry_pi; then
   error "This device does not appear to be a raspberry pi"
   exit 1
 fi
 
-if [ -n "$SUDO_USER" ]; then
-  USERNAME="$SUDO_USER"
-fi
+# Not SUDO_USER: it is root when run with "sudo -u cyclosafe" by an image builder
+USERNAME=$(id -un)
 
 HOME=$(eval echo "~$USERNAME")
 source .env
@@ -83,41 +46,32 @@ source .env
 mkdir -p "$CYCLOSAFE_RECORD"
 mkdir -p "$CYCLOSAFE_LOGS"
 
-info "Configuring EEPROM"
+info "Updating boot config files"
 
-# Required to release RUN_PG once the raspberry pi is halted. Takes effect after a reboot.
-eeprom_config=$(sudo rpi-eeprom-config)
-eeprom_options=$(grep -E '^(POWER_OFF_ON_HALT|WAKE_ON_GPIO)=' <<< "$eeprom_config" | sort)
-if ! grep -qE '^(BOOT_ORDER=|\[all\])' <<< "$eeprom_config"; then
-  warning "Unexpected EEPROM configuration, left as is: RUN_PG may not be released on shutdown"
-elif [ "$eeprom_options" = $'POWER_OFF_ON_HALT=1\nWAKE_ON_GPIO=0' ]; then
-  info "EEPROM already configured"
-elif tr -d '\0' < /proc/device-tree/model | grep -q "Compute Module 4"; then
-  # rpi-eeprom-config --apply does nothing on CM4, without reporting any error
-  warning "The EEPROM of the CM4 must be configured with rpiboot: set POWER_OFF_ON_HALT=1 and WAKE_ON_GPIO=0."
-  warning "Until then, the lidars and the camera stay powered after a shutdown. See setup/README.md"
-else
-  eeprom_file=$(mktemp)
-  grep -vE '^(POWER_OFF_ON_HALT|WAKE_ON_GPIO)=' <<< "$eeprom_config" > "$eeprom_file"
-  printf '[all]\nPOWER_OFF_ON_HALT=1\nWAKE_ON_GPIO=0\n' >> "$eeprom_file"
-  if ! sudo rpi-eeprom-config --apply "$eeprom_file"; then
-    warning "Failed to configure the EEPROM, RUN_PG may not be released on shutdown"
-  fi
-  rm -f "$eeprom_file"
-fi
-
+boot_changed=0
 if ! grep -q "ipv6.disable=1" /boot/firmware/cmdline.txt; then
-  info "Updating boot config files."
   sudo cp /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.backup
+  # The kernel options must stay on a single line
+  cmdline="$(head -n 1 /boot/firmware/cmdline.txt)$(cat ./cmdline.txt)"
+  echo "$cmdline" | sudo tee /boot/firmware/cmdline.txt > /dev/null || exit 1
+  boot_changed=1
+fi
+if ! grep -q "^#Cyclosafe specifics" /boot/firmware/config.txt; then
   sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
-  sudo tee -a /boot/firmware/cmdline.txt < ./cmdline.txt > /dev/null
-  sudo tee -a /boot/firmware/config.txt < ./config.txt > /dev/null
-  info "--- Boot config was backed up and updated. You must reboot the raspberry pi before making any further installation."
-  exit 0
+  sudo tee -a /boot/firmware/config.txt < ./config.txt > /dev/null || exit 1
+  boot_changed=1
 fi
 
-if ! [ -f /opt/ros/jazzy/setup.bash ]; then
-  info "No ROS2 installation detected. Installing."
+if [ "$IMAGE_BUILD" != "1" ]; then
+  # Same effect as ipv6.disable=1, without waiting for the reboot: ipv6 breaks some downloads
+  sudo sysctl -q -w net.ipv6.conf.all.disable_ipv6=1 2> /dev/null
+
+  ./configure_eeprom.sh || warning "The EEPROM is not configured: the lidars and the camera stay powered after a shutdown"
+fi
+
+# Always run for an image: ROS may be there, but not all the other dependencies
+if [ "$IMAGE_BUILD" = "1" ] || ! [ -f /opt/ros/jazzy/setup.bash ]; then
+  info "Installing ROS2 and its dependencies"
   # ROS_VARIANT (desktop / ros-base) can be set in .env
   if ! ROS_VARIANT="${ROS_VARIANT:-desktop}" ./ros_install.sh || ! [ -f /opt/ros/jazzy/setup.bash ]; then
     error "ROS2 installation failed."
@@ -150,12 +104,12 @@ done < <(rosdep keys --ignore-src --from-paths src 2>/dev/null | sort -u)
 
 if [ ${#ros_pkgs[@]} -ne 0 ]; then
   if ! sudo apt-get install -y "${ros_pkgs[@]}"; then
-    warning "Some ros-jazzy-* dependency failed to install"
+    warning_or_fail "Some ros-jazzy-* dependency failed to install"
   fi
 fi
 
 if ! rosdep install -ry --ignore-src --from-paths src --skip-keys "${skip_keys[*]}"; then
-  warning "Some ROS package dependency failed to install"
+  warning_or_fail "Some ROS package dependency failed to install"
 fi
 
 # Debian ROS 1 packages shadow ROS 2 message packages in CMake: refuse to build with them
@@ -171,37 +125,54 @@ fi
 info "Installing OLED screen driver"
 
 if ! sudo pip install --break-system-packages luma.oled; then
-  warning "Failed to install luma.oled, the OLED screen will not work"
+  warning_or_fail "Failed to install luma.oled, the OLED screen will not work"
 fi
 
 info "Installing GPS time synchronisation dependencies"
 
 if ! sudo apt-get install -y gpsd gpsd-clients pps-tools chrony python3-gps; then
-  warning "Failed to install gpsd/chrony, GPS node and time synchronisation will not work"
+  warning_or_fail "Failed to install gpsd/chrony, GPS node and time synchronisation will not work"
 fi
 
 info "Installing age, used to encrypt the records"
 
 if ! sudo apt-get install -y age; then
-  warning "Failed to install age, the records will not be encrypted"
+  warning_or_fail "Failed to install age, the records will not be encrypted"
 fi
 
 info "Building ROS packages"
 
 if ! colcon build --symlink-install --parallel-workers=2; then
-  warning "Build errors detected. Check build output for any fatal error."
   warning "You can use cy_core_build (after sourcing cyclosafe_environment) to retry the build."
+  warning_or_fail "Build errors detected. Check build output for any fatal error."
 fi
 
 cd "$parent_path" || exit 1
 
-systemctl status cyclosafed.service > /dev/null
-if [ $? -eq 4 ]; then
+if [ "$IMAGE_BUILD" = "1" ] || ! [ -f /etc/systemd/system/cyclosafed.service ]; then
   info "Setting up cyclosafe services"
-  ./systemd/setup_services.sh
+  # The gps and the PPS are only available once rebooted with the new boot config
+  if [ "$boot_changed" = "1" ]; then
+    export CYCLOSAFE_START_SERVICES=0
+  fi
+  ./systemd/setup_services.sh || exit 1
+fi
+
+if [ "$IMAGE_BUILD" = "1" ]; then
+  info "Removing the identity of the device, created again at first boot"
+  # Must be empty and not removed: systemd would reset the enabled services
+  sudo truncate -s 0 /etc/machine-id || exit 1
+  sudo rm -f /var/lib/dbus/machine-id /etc/ssh/ssh_host_*
+  sudo apt-get clean
+  info "The image is ready."
+  exit 0
 fi
 
 info "Installation is done. Make sure no error or warning show up in the logs."
 info "You can source cyclosafe environment using : source $CYCLOSAFE_WORKSPACE/setup/.bashrc"
 info "You can enable environment at startup using : echo 'source $CYCLOSAFE_WORKSPACE/setup/.bashrc' >> ~/.bashrc"
 info "To start cyclosafe recordings you can use: sudo systemctl start cyclosafed.service"
+
+if [ "$boot_changed" = "1" ]; then
+  warning "The boot config was updated: you must reboot the raspberry pi."
+fi

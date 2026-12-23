@@ -6,6 +6,7 @@ Ce dossier contient :
 	- [**ros_install.sh**](#ros_installsh)
 	- [**install.sh**](#installsh)
 	- [**systemd/setup_services.sh**](#systemdsetup_servicessh)
+	- [**configure_eeprom.sh**](#configure_eepromsh)
 	- [**ip_config.sh**](#ip_configsh)
 - le fichier [**.env**](#env) définissant les variables d'environnement nécessaires au projet.
 - les fichiers [**config.txt**](#configtxt) et [**cmdline.txt**](#cmdlinetxt) indiquant les modifications à faire sur la partition boot pour activer/désactiver les différentes interfaces hardware
@@ -41,17 +42,35 @@ L'objectif de ces différents scripts est de faciliter et d'automatiser l'instal
 Peut-être lancé à partir d'une installation vierge ou partielle.
 
 - si besoin, modifie les fichiers /boot/firmware/config.txt et /boot/firmware/cmdline.txt afin d'activer les overlays nécessaires au projet et de désactiver l'ipv6.
-- si besoin, règle l'EEPROM (`POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`) pour que le signal `RUN_PG`, qui commande l'alimentation des lidars et de la caméra, se coupe bien à l'extinction. Ne pas modifier ces valeurs. Pris en compte au redémarrage.
-
-	> **CM4** : l'EEPROM ne peut pas être réglée par **install.sh**, qui affiche seulement un avertissement si les valeurs ne sont pas bonnes. À faire une fois par module, depuis un PC, avec [**usbboot**](https://github.com/raspberrypi/usbboot) :
-	> 1. noter la configuration actuelle, qui sera remplacée : `sudo rpi-eeprom-config`
-	> 2. dans ***recovery/boot.conf***, mettre `POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`, puis lancer `./update-pieeprom.sh` depuis ce dossier
-	> 3. démarrer le CM4 en mode `nRPIBOOT`, relié en USB au PC, et lancer `sudo ./rpiboot -d recovery`
-
+- si besoin, règle l'EEPROM avec [**configure_eeprom.sh**](#configure_eepromsh)
 - lance ros_install.sh si ROS n'est pas installé
 - installe les dépendances des packages présents dans le workspace de cyclosafe
 - build les packages présents dans le workspace de cyclosafe
 - configure et activent les services systemd s'ils ne sont pas déjà activés
+
+L'installation se fait en une seule fois. Si les fichiers de boot ont été modifiés, un redémarrage est demandé à la fin et les services ne démarrent qu'à ce moment là.
+
+#### Préparer une image SD : `install.sh --image`
+
+L'installation est séparée en trois étapes :
+
+| Étape | Quand | Script |
+|---|---|---|
+| Préparation de l'image | une fois par version, dans un chroot | `install.sh --image` |
+| Premier démarrage | une fois par carte SD, automatiquement | [**cyclosafe-firstboot.service**](systemd/README.md#cyclosafe-firstbootservice) |
+| Atelier | une fois par raspberry, avant expédition | [**configure_eeprom.sh**](#configure_eepromsh) |
+
+Avec `--image`, le script n'accède pas au matériel, ne démarre aucun service et ne pose aucune question. Par rapport à une installation normale :
+
+- la moindre dépendance manquante ou erreur de compilation arrête le script avec un code d'erreur
+- **cyclosafed.service** est activé : les mesures commencent dès le premier démarrage
+- le `machine-id` et les clés SSH sont effacés, pour être recréés sur chaque carte
+
+À lancer dans un système Raspberry Pi OS Trixie 64 bits (chroot arm64), avec l'utilisateur `cyclosafe`, qui doit pouvoir utiliser `sudo` sans mot de passe. Le repo doit se trouver dans ***/home/cyclosafe/cyclosafe***, comme indiqué dans [**.env**](#env).
+
+~~~
+sudo -u cyclosafe /home/cyclosafe/cyclosafe/core/setup/install.sh --image
+~~~
 
 ### ros_install.sh
 
@@ -68,6 +87,22 @@ Basé sur ce repo : https://github.com/Ar-Ray-code/rpi-bullseye-ros2
 Teste la présence des services cyclosafed et gpiod, et les configure puis les active si nécessaire. Configure également gpsd et chrony pour la synchronisation de l'heure par GPS (voir [**la page dédiée aux services**](systemd/README.md#synchronisation-de-lheure-gpsd--chrony)).
 
 Voir [**la page dédiée aux services**](systemd/README) pour plus d'info.
+
+### configure_eeprom.sh
+
+Règle l'EEPROM (`POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`) pour que le signal `RUN_PG`, qui commande l'alimentation des lidars et de la caméra, se coupe bien à l'extinction. Ne pas modifier ces valeurs. Pris en compte au redémarrage.
+
+L'EEPROM se trouve sur le raspberry et non sur la carte SD : changer de carte ne la modifie pas.
+
+~~~
+./configure_eeprom.sh          # règle l'EEPROM si besoin
+./configure_eeprom.sh --check  # vérifie seulement, retourne une erreur si elle n'est pas réglée
+~~~
+
+> **CM4** : l'EEPROM ne peut pas être réglée par ce script, qui affiche seulement une erreur si les valeurs ne sont pas bonnes. À faire une fois par module, depuis un PC, avec [**usbboot**](https://github.com/raspberrypi/usbboot) :
+> 1. noter la configuration actuelle, qui sera remplacée : `sudo rpi-eeprom-config`
+> 2. dans ***recovery/boot.conf***, mettre `POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`, puis lancer `./update-pieeprom.sh` depuis ce dossier
+> 3. démarrer le CM4 en mode `nRPIBOOT`, relié en USB au PC, et lancer `sudo ./rpiboot -d recovery`
 
 ### ip_config.sh
 

@@ -1,0 +1,13 @@
+[Unit]
+Description=cyclosafe first boot of an SD card image
+# The image has no host keys, so that they are different on each SD card.
+# The machine-id is created by systemd itself.
+ConditionPathExists=!/etc/ssh/ssh_host_ed25519_key
+Before=ssh.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/ssh-keygen -A
+
+[Install]
+WantedBy=multi-user.target

@@ -2,8 +2,16 @@
 
 ## [Unreleased]
 
+### Added
+
+- **INSTALLATION**
+  - install.sh: added `--image` option to prepare an SD card image from a chroot
+  - configure_eeprom.sh: checks and configures the EEPROM, once per device
+  - cyclosafe-firstboot.service: creates the SSH keys at the first boot of an image
+
 ### Modified
 
+- install.sh runs in a single pass, the reboot is only needed at the end
 - **ENCRYPTION**
   - bags are now encrypted with [age](https://age-encryption.org), by the new cyclosafe-encryptor.service instead of a ROS node
   - unencrypted bags left by a power cut are encrypted after the next boot

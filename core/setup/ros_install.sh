@@ -11,52 +11,8 @@
 # license as circulated by CEA, CNRS and INRIA at:
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
+source "$(dirname "${BASH_SOURCE[0]}")/common.sh" || exit 1
 
-function color() {
-  if [ "$#" -ne 2 ] ; then
-    echo "[ERROR] color <color-name> <text> expected two arguments, but got $#" >&2
-    return 1
-  fi
-
-  local -r colorName="$1"
-  local -r message="$2"
-
-  local colorCode="0;37"
-  case "${colorName,,}" in
-    black          ) colorCode='0;30' ;;
-    red            ) colorCode='0;31' ;;
-    green          ) colorCode='0;32' ;;
-    yellow         ) colorCode='0;33' ;;
-    blue           ) colorCode='0;34' ;;
-    magenta        ) colorCode='0;35' ;;
-    cyan           ) colorCode='0;36' ;;
-    white          ) colorCode='0;37' ;;
-    bright_black   ) colorCode='0;90' ;;
-    bright_red     ) colorCode='0;91' ;;
-    bright_green   ) colorCode='0;92' ;;
-    bright_yellow  ) colorCode='0;93' ;;
-    bright_blue    ) colorCode='0;94' ;;
-    bright_magenta ) colorCode='0;95' ;;
-    bright_cyan    ) colorCode='0;96' ;;
-    bright_white   ) colorCode='0;97' ;;
-    gray           ) colorCode='0;90' ;;
-    *              ) colorCode='0;37' ;;
-  esac
-
-  echo -e "\e[${colorCode}m${message}\e[0m"
-}
-
-function info() {
-  echo "$(color white '[INFO]')" "$1"
-}
-
-function error() {
-  echo "$(color red '[ERROR]')" "$1" >&2
-}
-
-function warning() {
-  echo "$(color yellow '[WARNING]')" "$1"
-}
 
 # ---------------------------------------------------------------------------
 # Settings
@@ -144,8 +100,8 @@ if [ "$EUID" -eq 0 ]; then
   exit 1
 fi
 
-info "Please log in"
-sudo -v || exit 1
+require_sudo || exit 1
+export DEBIAN_FRONTEND=noninteractive
 
 if [ "$(dpkg --print-architecture)" != "arm64" ]; then
   error "Unsupported architecture '$(dpkg --print-architecture)' (arm64 required)"
@@ -171,6 +127,12 @@ sudo apt-get autoremove -y
 sudo rm -rf /usr/share/man/*
 sudo rm -rf /usr/share/doc/*
 sudo rm -rf /usr/share/info/*
+
+# Not included in Raspberry Pi OS Lite
+if ! sudo apt-get install -y python3-pip; then
+  error "Failed to install pip"
+  exit 1
+fi
 
 if ! install_empy; then
   error "Failed to install empy"
@@ -200,5 +162,5 @@ for pkg in "${APT_DEPS[@]}"; do
   fi
 done
 if [ ${#missing[@]} -ne 0 ]; then
-  error "Failed to install: ${missing[*]} (ROS core was installed)."
+  warning_or_fail "Failed to install: ${missing[*]} (ROS core was installed)."
 fi

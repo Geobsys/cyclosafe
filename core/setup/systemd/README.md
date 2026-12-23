@@ -85,6 +85,10 @@ rm private_key.txt
 
 Une clé ajoutée ne permet de lire que les enregistrements chiffrés après son ajout. **Si toutes les clés privées sont perdues, les enregistrements le sont aussi.**
 
+## cyclosafe-firstboot.service
+
+Installé uniquement dans une image SD (voir [**install.sh --image**](../README.md#préparer-une-image-sd--installsh---image)). Crée les clés SSH au premier démarrage, pour qu'elles soient différentes sur chaque carte. Ne fait rien si elles existent déjà.
+
 ## Watchdog matériel
 
 Si le système est complètement figé (noyau ou systemd), le bouton d'extinction ne peut plus fonctionner. Le watchdog matériel du raspberry redémarre alors la carte au bout de 15s. Configuration dans ***/etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf*** (copie de [**cyclosafe-watchdog.conf**](cyclosafe-watchdog.conf)), installée par `setup_services.sh`.
