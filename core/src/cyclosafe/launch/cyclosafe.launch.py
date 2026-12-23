@@ -17,14 +17,14 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironment
 from launch_ros.actions import Node
 from launch.substitutions import TextSubstitution, LaunchConfiguration
 import time
-import os, sys, psutil
+import os, sys
 import importlib.util
 from typing import List
 
 package_dir = get_package_share_directory('cyclosafe')
 launch_dir = os.path.join(package_dir, 'launch')
 sys.path.insert(0, launch_dir)
-from cyclosafe_config import Sensor, SensorTypeEnum
+from cyclosafe_config import Sensor
 
 # Delay before restarting a sensor node that exited
 RESPAWN_DELAY = 10.0
@@ -64,14 +64,14 @@ launch_args = [
 def setup_directory(parent_dir: str, time_start: float) -> str:
     if not parent_dir:
         parent_dir = os.getenv("CYCLOSAFE_RECORD", None)
-        if parent_dir == None:
+        if parent_dir is None:
             raise Exception("CYCLOSAFE_RECORD env variable is not set, make sure to source cyclosafe workspace.")
     
     os.makedirs(parent_dir, exist_ok=True)
     
     path = os.path.join(parent_dir, time.strftime("%Y%m%d-%H%M%S", time.localtime(time_start)))
 
-    while (1):
+    while True:
         try:
             os.mkdir(path, 0o711)
             break
@@ -86,7 +86,7 @@ def setup_directory(parent_dir: str, time_start: float) -> str:
         os.symlink(path, latest_link)
     except OSError as e:
         print(f"Warning: Could not create symlink: {e}")
-    os.mkdir(f"{path}/logs", 511)
+    os.mkdir(os.path.join(path, "logs"), 0o755)
     return (path)
 
 def launch_setup(context):
@@ -98,7 +98,7 @@ def launch_setup(context):
     time_start = time.time()
     print(f"Simulation start time = {time_start}")
 
-    sensors_list: List[Sensor] = import_sensors_list(config_path if config_path else None)
+    sensors_list: List[Sensor] = import_sensors_list(config_path)
 
     ld = []
     if record:
@@ -108,29 +108,30 @@ def launch_setup(context):
             open(os.path.join(path, ".no_encryption"), "w").close()
         elif os.path.realpath(os.path.dirname(path)) != os.path.realpath(os.getenv("CYCLOSAFE_RECORD", "")):
             print(f"Warning: {path} is outside of CYCLOSAFE_RECORD, its bags will NOT be encrypted")
-        ld.extend([SetEnvironmentVariable(name='ROS_LOG_DIR', value=os.path.join(path, "logs"))])
-        ld.extend([
-                ExecuteProcess(
-                    # When encrypted, compression is done inside of the mcap files: they can be read as is once decrypted
-                    cmd=['ros2', 'bag', 'record', '-a', '-b', '50000000', '--storage-preset-profile', 'zstd_fast', '-o', os.path.join(path, "bag")] if encrypt
-                        else ['ros2', 'bag', 'record', '-a', '-b', '50000000', '--compression-mode', 'file', '--compression-format', 'zstd', '-o', os.path.join(path, "bag")],
-                    output='screen',
-                    sigterm_timeout=RECORDER_SIGTERM_TIMEOUT,
-                    sigkill_timeout=RECORDER_SIGKILL_TIMEOUT,
-                    # Never keep running without recording: everything is restarted by systemd
-                    on_exit=Shutdown(reason='the recorder exited')
-                )
-        ])
+        ld.append(SetEnvironmentVariable(name='ROS_LOG_DIR', value=os.path.join(path, "logs")))
+        if encrypt:
+            # Compression is done inside of the mcap files: they can be read as is once decrypted
+            compression = ['--storage-preset-profile', 'zstd_fast']
+        else:
+            compression = ['--compression-mode', 'file', '--compression-format', 'zstd']
+        ld.append(ExecuteProcess(
+            cmd=['ros2', 'bag', 'record', '-a', '-b', '50000000', *compression, '-o', os.path.join(path, "bag")],
+            output='screen',
+            sigterm_timeout=RECORDER_SIGTERM_TIMEOUT,
+            sigkill_timeout=RECORDER_SIGKILL_TIMEOUT,
+            # Never keep running without recording: everything is restarted by systemd
+            on_exit=Shutdown(reason='the recorder exited')
+        ))
     for sensor in sensors_list:
-        if sensor.enable == False:
+        if not sensor.enable:
             continue
-        if sensor.port == None:
+        if sensor.port is None:
             print(f"Warning: port not found, sensor {sensor.topic} is not started")
             continue
         params = sensor.parameters.copy()
         params.append({'start_time': float(time_start)})
 
-        list = [Node(
+        node = Node(
             package=sensor.package,
             executable=sensor.executable,
             namespace=sensor.namespace,
@@ -140,12 +141,12 @@ def launch_setup(context):
             # A failing sensor is restarted alone, without interrupting the others
             respawn=True,
             respawn_delay=RESPAWN_DELAY,
-            arguments=['--ros-args', '--log-level', log_level if sensor.log_level == None else sensor.log_level],
-        )]
-        if sensor.delay != None:
-            ld.extend([TimerAction(period=sensor.delay, actions=list)])
+            arguments=['--ros-args', '--log-level', log_level if sensor.log_level is None else sensor.log_level],
+        )
+        if sensor.delay is not None:
+            ld.append(TimerAction(period=sensor.delay, actions=[node]))
         else:
-            ld.extend(list)
+            ld.append(node)
     return ld
 
 def generate_launch_description():
