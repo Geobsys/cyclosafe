@@ -16,7 +16,7 @@
 import argparse
 import os
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 import logging
 import math
 import rosbag2_py
@@ -42,7 +42,7 @@ except ImportError:
 
 def create_gpx_header(name="ROS2 GPS Track"):
 	"""Crée l'en-tête du fichier GPX"""
-	current_date = datetime.now().strftime("%Y-%m-%dT%H:%M:%SZ")
+	current_date = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 	
 	header = f"""<?xml version="1.0" encoding="UTF-8"?>
 <gpx version="1.1" 
@@ -145,7 +145,7 @@ def extract_gps_data(bag_path, output_path = None, track_name=None):
 						timestamp_str = None
 						if hasattr(msg, 'header') and hasattr(msg.header, 'stamp'):
 							timestamp_seconds = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
-							timestamp_dt = datetime.fromtimestamp(timestamp_seconds)
+							timestamp_dt = datetime.fromtimestamp(timestamp_seconds, timezone.utc)
 							timestamp_str = timestamp_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 						
 						# Écrire le point dans le fichier GPX

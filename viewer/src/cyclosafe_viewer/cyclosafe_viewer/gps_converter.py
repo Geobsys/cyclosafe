@@ -87,7 +87,7 @@ class GPSConverterNode(Node):
 			if self.gpx_enabled:
 				# Convertir le timestamp ROS en format ISO 8601 pour GPX
 				ros_time = msg.header.stamp
-				timestamp = datetime.fromtimestamp(ros_time.sec + ros_time.nanosec / 1e9).strftime("%Y-%m-%dT%H:%M:%SZ")
+				timestamp = datetime.fromtimestamp(ros_time.sec + ros_time.nanosec / 1e9, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 				
 				self.add_gpx_point(
 					lat=fix.latitude,
