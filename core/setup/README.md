@@ -65,6 +65,7 @@ Avec `--image`, le script n'accède pas au matériel, ne démarre aucun service 
 - la moindre dépendance manquante ou erreur de compilation arrête le script avec un code d'erreur
 - **cyclosafed.service** est activé : les mesures commencent dès le premier démarrage
 - le `machine-id` et les clés SSH sont effacés, pour être recréés sur chaque carte
+- chaque raspberry prend son propre nom, par exemple `cyclosafe-cd3f2a` (voir [**cyclosafe-hostname.service**](systemd/README.md#cyclosafe-hostnameservice))
 - une partition séparée est créée pour les enregistrements au premier démarrage de chaque carte (voir [**cyclosafe-data-partition.service**](systemd/README.md#cyclosafe-data-partitionservice))
 
 À lancer dans un système Raspberry Pi OS Trixie 64 bits (chroot arm64), avec l'utilisateur `cyclosafe`, qui doit pouvoir utiliser `sudo` sans mot de passe. Le repo doit se trouver dans ***/home/cyclosafe/cyclosafe***, comme indiqué dans [**.env**](#env).

@@ -101,6 +101,10 @@ En cas de coupure d'alimentation, l'opération est reprise au démarrage suivant
 
 > Une carte déjà installée n'est pas modifiée : la flasher avec une nouvelle image, après avoir importé ses enregistrements.
 
+## cyclosafe-hostname.service
+
+Installé uniquement dans une image SD. Donne à chaque raspberry son propre nom, d'après les 6 derniers caractères du numéro de série du CM4 (par exemple `cyclosafe-cd3f2a`), avec [**set_hostname.sh**](../../scripts/set_hostname.sh). Le nom suit le CM4 et non la carte SD. Un nom choisi à la main dans ***/etc/hostname*** est conservé.
+
 ## Watchdog matériel
 
 Si le système est complètement figé (noyau ou systemd), le bouton d'extinction ne peut plus fonctionner. Le watchdog matériel du raspberry redémarre alors la carte au bout de 15s. Configuration dans ***/etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf*** (copie de [**cyclosafe-watchdog.conf**](cyclosafe-watchdog.conf)), installée par `setup_services.sh`.
