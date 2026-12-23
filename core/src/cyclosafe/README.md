@@ -7,7 +7,6 @@ Contient :
 	- [**noeud gps**](#gpspy) publiant des *gps_msgs/msg/GPSFix*
 	- [**noeud caméra**](#camera_pipy) publiant des *sensor_msgs/msg/CompressedImage* sur le topic ***
 - l'implémentation de classes utilisées par des noeuds ou d'autres packages :
-	- [**ASerialSensor**](#aserialsensor) : modèle de noeud générique parsant des données envoyées via serial
 	- [**ACamera**](#acamera) : modèle de noeud caméra0
 - la [**launch description**](#launch-description) permettant de lancer l'ensemble des noeuds ensembles.
 
@@ -120,41 +119,6 @@ La caméra est configurée en mode vidéo avec la configuration donnée en param
 > - **unité** : secondes depuis l'epoch
 
 # Classes
-
-## ASerialSensor
-
-Fournit une base commune à tous les noeuds ayant pour fonctionnement de parser des données envoyées via une interface sériale.
-
-### Méthodes abstraites
-
-> **publish(self, data: Any)**
-> - appelée lorsqu'une donnée complète a été parsée
-> - doit construire et publier le message sur le topic correspondant
-> - peut générer des exceptions
-
-> **parse(self, data: Any) -> Any | None**
-> - parse le contenu de self.buffer (qui contient la totalité des données sérielles lues jusqu'ici) afin d'en extraire une donnée pertinente.
-> - retourne la donnée en question si elle est complète (self.buffer sera alors réinitialisé)
-> - retourne None si aucune donnée n'a pu être parsée (self.buffer sera inchangé)
-> - peut générer des exceptions
-
-### Paramètres
-
-- **port**
-- **baud**
-- **period**
-- **start_time**
-- **unit**
-
-### Gestion des erreurs au runtime
-
-Gère automatiquement les erreurs de parsing et/ou d'interface sériales.
-
-Lorsque l'interface sériale n'est plus saine, la période de lecture est temporairement réglée sur 10s jusqu'à ce que la connexion soit rétablie.
-
-Lors d'erreur lié au parsing, la période de lecture est temporairement réglée sur 3s jusqu'à la prochaine extraction de donnée complète.
-
-Les logs du noeud peuvent être consultées afin de détecter les sources d'erreur.
 
 ## ACamera
 

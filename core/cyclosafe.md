@@ -54,7 +54,6 @@ Contient :
 	- [**noeud gps**](src/cyclosafe/README.md#gpspy) publiant des *gps_msgs/msg/GPSFix*
 	- [**noeud caméra**](src/cyclosafe/README.md#camera_pipy) publiant des *sensor_msgs/msg/CompressedImage* sur le topic ***
 - l'implémentation de classes utilisées par des noeuds ou d'autres packages :
-	- [**ASerialSensor**](src/cyclosafe/README.md#aserialsensor) : modèle de noeud générique parsant des données envoyées via serial
 	- [**ACamera**](src/cyclosafe/README.md#acamera) : modèle de noeud caméra0
 - la [**launch description**](src/cyclosafe/README.md#launch-description) permettant de lancer l'ensemble des noeuds ensembles.
 
