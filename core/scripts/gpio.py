@@ -14,10 +14,7 @@
 
 # The gauge, the screen and the storage are optional: a failure of one of them is only printed.
 
-import os, time
-from gpiozero import Button
-
-BTN_RST_GPIO = 20
+import os, signal, subprocess, time
 
 OLED_I2C_PORT = 1
 OLED_I2C_ADDRESS = 0x3C
@@ -28,7 +25,6 @@ OLED_LINE_HEIGHT = 11
 class BatteryException(Exception):
 	pass
 
-BUTTON_SHUTDOWN = 255
 BATTERY_SHUTDOWN = 254
 
 NBR_CELLS = 2
@@ -66,6 +62,8 @@ class GPIOController():
 		self.oled = None
 		self.gauge = None
 		self.errors = {}
+		self.stopping = False
+		self.terminated = False
 
 	def init_oled(self):
 		from luma.core.interface.serial import i2c
@@ -140,6 +138,14 @@ class GPIOController():
 				break
 		self.recording = recording
 
+	def terminate(self, signum, frame):
+		self.terminated = True
+
+	def check_shutdown(self):
+		# Whatever the origin of the shutdown (button, ssh, ...)
+		state = subprocess.run(["systemctl", "is-system-running"], capture_output=True, text=True, timeout=5)
+		self.stopping = state.stdout.strip() == "stopping"
+
 	def run_step(self, step):
 		"""Run a monitoring step. A failure is printed (once per error) but never propagated."""
 		try:
@@ -152,12 +158,12 @@ class GPIOController():
 				self.errors[step.__name__] = repr(e)
 				print(f"{step.__name__} failed: {e!r}", flush=True)
 
-	def monitor(self, button) -> int:
-		"""Battery, storage and screen loop. Return the exit code when the raspberry pi must be shut down."""
+	def monitor(self):
+		"""Battery, storage and screen loop. Return when the raspberry pi must be, or is being shut down."""
 		self.run_step(self.init_oled)
 		count = 0
 		try:
-			while not button.is_pressed:
+			while not self.stopping and not self.terminated:
 				if count % 40 == 0:
 					self.run_step(self.check_battery_state)
 				if count % 120 == 0:
@@ -165,29 +171,35 @@ class GPIOController():
 				if count % 8 == 0:
 					self.run_step(self.check_recording)
 				if count % 4 == 0:
+					self.run_step(self.check_shutdown)
 					self.heartbeat = not self.heartbeat
 					self.run_step(self.refresh_display)
 				time.sleep(0.25)
 				count += 1
-			shutdown_code = BUTTON_SHUTDOWN
-			message = ["Shutting down..."]
+			if self.terminated:
+				# Only this service may be stopping
+				self.run_step(self.check_shutdown)
+			message = ["Shutting down..."] if self.stopping else ["Stopped"]
 		except BatteryException:
-			shutdown_code = BATTERY_SHUTDOWN
 			message = ["Battery empty", "Shutting down..."]
 		# The message stays on screen until power is cut
 		self.heartbeat = False
 		self.draw(message)
-		return shutdown_code
 
 def main():
-	button = Button(BTN_RST_GPIO, pull_up=None, active_state=False, bounce_time=0.1)
-
 	controller = GPIOController()
-	shutdown_code = controller.monitor(button)
-	print(f"Shutting down (code {shutdown_code})", flush=True)
+	signal.signal(signal.SIGTERM, controller.terminate)
+	controller.monitor()
+
+	# Already shutting down: nothing left to do until systemd stops this script
+	while controller.stopping and not controller.terminated:
+		time.sleep(0.25)
 
 	# Skip the exit handlers: they access the I2C bus and would clear the screen
-	os._exit(shutdown_code)
+	if controller.terminated:
+		os._exit(0)
+	print(f"Shutting down (code {BATTERY_SHUTDOWN})", flush=True)
+	os._exit(BATTERY_SHUTDOWN)
 
 if __name__ == '__main__':
 	main()

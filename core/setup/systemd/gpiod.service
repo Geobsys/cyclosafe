@@ -1,5 +1,5 @@
 [Unit]
-Description=gpio daemon controlling screen, button press and battery monitoring
+Description=gpio daemon controlling screen and battery monitoring
 StartLimitIntervalSec=0
 
 [Service]
@@ -9,9 +9,10 @@ Restart=on-failure
 RestartSec=2
 EnvironmentFile=@ENV_FILE@
 ExecStart=/bin/bash -c "source $SCRIPTS_PATH/gpio.sh"
-TimeoutStopSec=1
-KillMode=mixed
-KillSignal=SIGKILL
+# Leave some time to gpio.py to display the shutdown message
+TimeoutStopSec=3
+KillMode=control-group
+KillSignal=SIGTERM
 SendSIGKILL=yes
 
 [Install]

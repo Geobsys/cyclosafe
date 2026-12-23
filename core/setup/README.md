@@ -119,9 +119,9 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 > **ipv6.disable=1** : Désactive ipv6 pour éviter des problèmes DNS lors du téléchargement de certains paquets (notamment en passant par le réseau de l'IGN)
 
-> ***Note*** : si jamais le service systemd gpiod.service détecte perpétuellement un appui sur le bouton au démarrage et que le raspberry devient inaccessible, il est possible de modifier ***/boot/firmware/cmdline.txt*** via un lecteur de carte sd de cette façon là afin de masquer le service au démarrage :
->
-	> ipv6.disable=1 systemd.mask=gpiod.service
+> ***Note*** : si jamais le raspberry s'éteint tout seul à chaque démarrage et devient inaccessible, ouvrir la carte SD sur un ordinateur :
+> - bouton d'extinction : supprimer la ligne `dtoverlay=gpio-shutdown,...` de ***config.txt***
+> - batterie détectée comme vide : ajouter `systemd.mask=gpiod.service` à la fin de la ligne de ***cmdline.txt***
 
 ## config.txt
 
@@ -132,6 +132,8 @@ S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est
 > **dtoverlay=pps-gpio,gpiopin=18** : expose l'impulsion PPS du GPS (GPIO18) sur `/dev/pps0`, utilisée par chrony
 
 > **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe
+
+> **dtoverlay=gpio-shutdown,gpio_pin=20,...** : bouton d'extinction, géré directement par le noyau. Un appui d'au moins 1s (`debounce=1000`, en ms) éteint proprement le raspberry. Les appuis plus courts sont ignorés, par exemple si on rappuie pendant le démarrage.
 
 
 ## .bashrc

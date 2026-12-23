@@ -37,16 +37,13 @@ cd $SCRIPT_DIR
 export PYTHONPATH=$SCRIPT_DIR:$PYTHONPATH
 export LOW_STORAGE_TRESHOLD=$LOW_STORAGE_TRESHOLD
 
-# The shutdown button depends on this script: restart it forever if it crashes,
-# and never stop the recording for any other reason than a shutdown request.
+# The shutdown on low battery depends on this script: restart it forever if it crashes,
+# and never stop the recording for any other reason than an empty battery.
 while true; do
 	python3 "$PYTHON_SCRIPT"
 	EXIT_CODE="$?"
 
-	if [ $EXIT_CODE -eq 255 ]; then
-		log "INFO" "Shutdown triggered by button"
-		break
-	elif [ $EXIT_CODE -eq 254 ]; then
+	if [ $EXIT_CODE -eq 254 ]; then
 		log "INFO" "Shutdown triggered by low battery"
 		break
 	fi

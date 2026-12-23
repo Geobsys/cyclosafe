@@ -60,6 +60,12 @@ if ! grep -q "^#Cyclosafe specifics" /boot/firmware/config.txt; then
   sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
   sudo tee -a /boot/firmware/config.txt < ./config.txt > /dev/null || exit 1
   boot_changed=1
+elif ! grep -q "^dtoverlay=gpio-shutdown" /boot/firmware/config.txt; then
+  # Installed before the shutdown button was handled by the kernel
+  sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
+  button_overlay=$(grep "^dtoverlay=gpio-shutdown" ./config.txt) || exit 1
+  sudo sed -i "/^#Cyclosafe specifics/a $button_overlay" /boot/firmware/config.txt || exit 1
+  boot_changed=1
 fi
 
 if [ "$IMAGE_BUILD" != "1" ]; then

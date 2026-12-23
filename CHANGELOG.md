@@ -22,6 +22,7 @@
   - `$PUBLIC_KEY_PATH` refers to a list of public keys (recipients.txt), the existing RSA key is still used
   - `$EXPECTED_NODES` default value decreased to 5
 - encrypted records are compressed inside of the mcap files
+- the shutdown button is handled by the kernel (`gpio-shutdown` overlay) instead of gpio.py, and must be held for 1s. On a device already installed, run install.sh and setup_services.sh again then reboot
 
 ### Removed
 

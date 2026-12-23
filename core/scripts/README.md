@@ -8,24 +8,19 @@ Le chemin vers ces scripts doit être indiqué par la variable d'environnement *
 
 Script ayant plusieurs fonctions :
 
-- monitoring du bouton d'extinction : Retourne 255 (-1) lors de l'appui du bouton
 - affichage sur l'écran OLED 128x32 (SSD1306, I2C `0x3C`, via la librairie **luma.oled**) :
 	- `BAT` : pourcentage de batterie donné par la jauge, suivi de `LOW` s'il est inférieur à `LOW_BATTERY_PERCENT`
 	- `SD` : taux d'occupation de la carte SD et espace libre, ou `FULL` si l'espace libre est inférieur à `LOW_STORAGE_TRESHOLD`
 	- `REC` : `ON` si un processus `ros2 bag record` est en cours, `OFF` sinon
 	- un point clignotant en haut à droite indique que le script tourne
-	- lors d'un arrêt (bouton ou batterie vide), un message est affiché jusqu'à la coupure de l'alimentation
+	- lors d'un arrêt (bouton, batterie vide ou commande), un message est affiché jusqu'à la coupure de l'alimentation
 - monitoring de la batterie : mesure la tension et l'état de charge toutes les 10s. Retourne 254 (-2) si la tension est inférieure à la tension minimale.
 - monitoring de l'espace de stockage restant (toutes les 30s) : un espace insuffisant est signalé sur l'écran mais ne provoque pas l'arrêt de raspberry
 
-L'écran, la jauge et la surveillance de la carte SD sont optionnels : s'ils sont absents ou en erreur, le script continue de fonctionner.
-
 ### Valeurs par défaut (paramètrables dans gpio.py)
 
-- **BTN_RST_GPIO=20** : gpio pin auquel est connecté le bouton d'arrêt.
 - **OLED_I2C_PORT=1** / **OLED_I2C_ADDRESS=0x3C** : bus et adresse I2C de l'écran
-- **BUTTON_SHUTDOWN=255** : valeur de retour (alias code d'erreur) pour un appui sur le bouton. **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
-- **BUTTON_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
+- **BATTERY_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
 - **NBR_CELLS=2** : nombre d'accus dans la batterie
 - **CHARGE_VOLTAGE=4.2** : tension de charge d'un accu, cette valeur * le nombre d'accus définit la tension maximale de la batterie (lorsqu'elle est à 100%)
 - **MIN_VOLTAGE=3** : tension minimale d'un accu.
@@ -38,9 +33,9 @@ Script lancé au démarrage par [**gpiod.service**](../setup/systemd/README#gpio
 
 Service ayant plusieurs fonctions :
 
-- log des heures de démarrage et d'extinction du raspberry dans *****$CYCLOSAFE_LOGS**/cyclosafe.log*** + cause de l'extinction (batterie ou bouton)
+- log des heures de démarrage du raspberry et des extinctions causées par la batterie dans ***$CYCLOSAFE_LOGS/cyclosafe.log***
 - lance le script python (**gpio.py**) et le relance indéfiniment s'il s'arrête de façon inattendue, sans interrompre l'enregistrement
-- teste la valeur de retour du script et déclenche l'arrêt du raspbbery ssi le code d'erreur correspond à un appui sur le bouton ou à un voltage trop faible sur la batterie.
+- teste la valeur de retour du script et déclenche l'arrêt du raspbbery ssi le code d'erreur correspond à un voltage trop faible sur la batterie.
 - éteint le raspberry avec ***shutdown -h now***. systemd arrête alors proprement **cyclosafed.service** (30s au maximum, voir `TimeoutStopSec`), puis attend le chiffrement du dernier bag. Le raspberry passe ensuite en mode halt (extinction du bus d'alimentation, du bus USB, et consommation minimale de 23mA environ).
 
 ### Variables d'environnement liées

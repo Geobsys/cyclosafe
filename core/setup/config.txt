@@ -4,3 +4,4 @@ dtoverlay=pps-gpio,gpiopin=18
 dtoverlay=uart3
 dtoverlay=uart4
 dtoverlay=uart5
+dtoverlay=gpio-shutdown,gpio_pin=20,active_low=1,gpio_pull=off,debounce=1000
