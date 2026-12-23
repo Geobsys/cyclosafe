@@ -2,13 +2,13 @@
 Description=gpio daemon controlling screen, button press and battery monitoring
 After=pigpiod.service
 Requires=pigpiod.service
-StartLimitIntervalSec=60
-StartLimitBurst=3
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
 User=root
 Restart=on-failure
+RestartSec=2
 EnvironmentFile=/home/cyclosafe/cyclosafe/core/setup/.env
 ExecStart=/bin/bash -c "source $SCRIPTS_PATH/gpio.sh"
 TimeoutStopSec=1

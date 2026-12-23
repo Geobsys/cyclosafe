@@ -3,14 +3,13 @@ Description=cyclosafe daemon
 After=gpiod.service gpsd.service chrony.service
 Requires=gpiod.service
 Wants=gpsd.service chrony.service
-StartLimitIntervalSec=150
-StartLimitBurst=3
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
 User=cyclosafe
 Restart=on-failure
-RestartSec=5
+RestartSec=10
 EnvironmentFile=/home/cyclosafe/cyclosafe/core/setup/.env
 ExecStartPre=-/usr/bin/chronyc waitsync 12 0.1
 TimeoutStartSec=150

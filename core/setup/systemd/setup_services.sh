@@ -84,14 +84,13 @@ Description=cyclosafe daemon
 After=gpiod.service gpsd.service chrony.service
 Requires=gpiod.service
 Wants=gpsd.service chrony.service
-StartLimitIntervalSec=150
-StartLimitBurst=3
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
 User=$USERNAME
 Restart=on-failure
-RestartSec=5
+RestartSec=10
 EnvironmentFile=$env_file
 ExecStartPre=-/usr/bin/chronyc waitsync 12 0.1
 TimeoutStartSec=150
@@ -115,13 +114,13 @@ if [ $? -eq 4 ]; then
 cat << EOF | sudo tee /etc/systemd/system/gpiod.service
 [Unit]
 Description=gpio daemon controlling screen, button press and battery monitoring
-StartLimitIntervalSec=60
-StartLimitBurst=3
+StartLimitIntervalSec=0
 
 [Service]
 Type=simple
 User=root
 Restart=on-failure
+RestartSec=2
 EnvironmentFile=$env_file
 ExecStart=/bin/bash -c "source \$SCRIPTS_PATH/gpio.sh"
 TimeoutStopSec=1
