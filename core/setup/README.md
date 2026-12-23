@@ -41,6 +41,13 @@ L'objectif de ces différents scripts est de faciliter et d'automatiser l'instal
 Peut-être lancé à partir d'une installation vierge ou partielle.
 
 - si besoin, modifie les fichiers /boot/firmware/config.txt et /boot/firmware/cmdline.txt afin d'activer les overlays nécessaires au projet et de désactiver l'ipv6.
+- si besoin, règle l'EEPROM (`POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`) pour que le signal `RUN_PG`, qui commande l'alimentation des lidars et de la caméra, se coupe bien à l'extinction. Ne pas modifier ces valeurs. Pris en compte au redémarrage.
+
+	> **CM4** : l'EEPROM ne peut pas être réglée par **install.sh**, qui affiche seulement un avertissement si les valeurs ne sont pas bonnes. À faire une fois par module, depuis un PC, avec [**usbboot**](https://github.com/raspberrypi/usbboot) :
+	> 1. noter la configuration actuelle, qui sera remplacée : `sudo rpi-eeprom-config`
+	> 2. dans ***recovery/boot.conf***, mettre `POWER_OFF_ON_HALT=1` et `WAKE_ON_GPIO=0`, puis lancer `./update-pieeprom.sh` depuis ce dossier
+	> 3. démarrer le CM4 en mode `nRPIBOOT`, relié en USB au PC, et lancer `sudo ./rpiboot -d recovery`
+
 - lance ros_install.sh si ROS n'est pas installé
 - installe les dépendances des packages présents dans le workspace de cyclosafe
 - build les packages présents dans le workspace de cyclosafe

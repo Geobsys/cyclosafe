@@ -61,6 +61,8 @@ Installation complète
 ./setup/install.sh
 ~~~
 
+> **CM4** : l'EEPROM doit aussi être configurée, une fois par module et depuis un PC. Voir [**setup/README**](setup/README.md).
+
 Pour configurer les services seulement
 ~~~
 ./setup/systemd/setup_services.sh

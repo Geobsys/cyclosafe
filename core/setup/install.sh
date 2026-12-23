@@ -83,6 +83,29 @@ source .env
 mkdir -p "$CYCLOSAFE_RECORD"
 mkdir -p "$CYCLOSAFE_LOGS"
 
+info "Configuring EEPROM"
+
+# Required to release RUN_PG once the raspberry pi is halted. Takes effect after a reboot.
+eeprom_config=$(sudo rpi-eeprom-config)
+eeprom_options=$(grep -E '^(POWER_OFF_ON_HALT|WAKE_ON_GPIO)=' <<< "$eeprom_config" | sort)
+if ! grep -qE '^(BOOT_ORDER=|\[all\])' <<< "$eeprom_config"; then
+  warning "Unexpected EEPROM configuration, left as is: RUN_PG may not be released on shutdown"
+elif [ "$eeprom_options" = $'POWER_OFF_ON_HALT=1\nWAKE_ON_GPIO=0' ]; then
+  info "EEPROM already configured"
+elif tr -d '\0' < /proc/device-tree/model | grep -q "Compute Module 4"; then
+  # rpi-eeprom-config --apply does nothing on CM4, without reporting any error
+  warning "The EEPROM of the CM4 must be configured with rpiboot: set POWER_OFF_ON_HALT=1 and WAKE_ON_GPIO=0."
+  warning "Until then, the lidars and the camera stay powered after a shutdown. See setup/README.md"
+else
+  eeprom_file=$(mktemp)
+  grep -vE '^(POWER_OFF_ON_HALT|WAKE_ON_GPIO)=' <<< "$eeprom_config" > "$eeprom_file"
+  printf '[all]\nPOWER_OFF_ON_HALT=1\nWAKE_ON_GPIO=0\n' >> "$eeprom_file"
+  if ! sudo rpi-eeprom-config --apply "$eeprom_file"; then
+    warning "Failed to configure the EEPROM, RUN_PG may not be released on shutdown"
+  fi
+  rm -f "$eeprom_file"
+fi
+
 if ! grep -q "ipv6.disable=1" /boot/firmware/cmdline.txt; then
   info "Updating boot config files."
   sudo cp /boot/firmware/cmdline.txt /boot/firmware/cmdline.txt.backup
