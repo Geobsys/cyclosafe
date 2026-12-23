@@ -143,12 +143,13 @@ def extract_gps_data(bag_path, output_path = None, track_name=None):
 						# Utiliser l'altitude si disponible, sinon 0
 						ele = getattr(msg, 'altitude', 0.0)
 						
-						# Utiliser le timestamp du message s'il existe
-						timestamp_str = None
-						if hasattr(msg, 'header') and hasattr(msg.header, 'stamp'):
+						# GPS time (0 = unknown): the clock of the raspberry is wrong if the record
+						# started before the time synchronisation
+						timestamp_seconds = msg.time
+						if not timestamp_seconds > 0:
 							timestamp_seconds = msg.header.stamp.sec + msg.header.stamp.nanosec * 1e-9
-							timestamp_dt = datetime.fromtimestamp(timestamp_seconds, timezone.utc)
-							timestamp_str = timestamp_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+						timestamp_dt = datetime.fromtimestamp(timestamp_seconds, timezone.utc)
+						timestamp_str = timestamp_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 						
 						# Écrire le point dans le fichier GPX
 						gpx_file.write(create_gpx_point(msg.latitude, msg.longitude, ele, timestamp_str))
