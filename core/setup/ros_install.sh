@@ -18,8 +18,8 @@ source "$(dirname "${BASH_SOURCE[0]}")/common.sh" || exit 1
 # Settings
 # ---------------------------------------------------------------------------
 
-# ROS 2 variant (desktop, ros-base, ...). ros-base is enough for a headless device.
-ROS_VARIANT="${ROS_VARIANT:-desktop}"
+# ROS 2 variant (ros-base, desktop, ...). desktop only adds graphical tools, useless on a headless device.
+ROS_VARIANT="${ROS_VARIANT:-ros-base}"
 
 # ROS 2 Jazzy for Debian / Raspberry Pi OS Trixie (arm64): rospian APT repository
 ROSPIAN_URL="https://rospian.github.io/rospian-repo"
@@ -28,7 +28,7 @@ ROSPIAN_LIST="/etc/apt/sources.list.d/rospian.list"
 
 # Extra system packages. Installed one by one so a single missing package
 # (e.g. not available on this Debian release) doesn't block all the others.
-APT_DEPS=(cmake curl libopencv-dev python3-pip python3-opencv python3-numpy python3-smbus python3-picamera2)
+APT_DEPS=(cmake curl libopencv-dev python3-pip python3-opencv python3-numpy python3-smbus python3-picamera2 python3-psutil)
 PIP_DEPS=(vcstool colcon-common-extensions mcap-ros2-support)
 
 # ---------------------------------------------------------------------------

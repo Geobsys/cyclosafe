@@ -76,7 +76,8 @@ sudo -u cyclosafe /home/cyclosafe/cyclosafe/core/setup/install.sh --image
 
 Basé sur ce repo : https://github.com/Ar-Ray-code/rpi-bullseye-ros2
 
-- Télécharge le paquet de ROS2-jazzy pour debian bookworm et l'installe.
+- Installe ROS2-jazzy pour debian trixie, depuis le dépôt apt [rospian](https://rospian.github.io/rospian-repo).
+	> La variante **ros-base** est installée par défaut, sans les outils graphiques (RViz, rqt), qui sont utilisés sur le PC. Pour les avoir aussi sur le raspberry : `ROS_VARIANT=desktop ./ros_install.sh`
 - Rétrograde **empy** à la version *3.3.4* afin d'éviter une erreur de compabilité avec des dépendances de ROS.
 - Installe des dépendances manquantes au paquet .deb
 - Initialise et mets à jour la base de données rosdep permettant de référencer des dépendances spécifiques à ROS

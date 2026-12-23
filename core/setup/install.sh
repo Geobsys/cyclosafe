@@ -72,8 +72,8 @@ fi
 # Always run for an image: ROS may be there, but not all the other dependencies
 if [ "$IMAGE_BUILD" = "1" ] || ! [ -f /opt/ros/jazzy/setup.bash ]; then
   info "Installing ROS2 and its dependencies"
-  # ROS_VARIANT (desktop / ros-base) can be set in .env
-  if ! ROS_VARIANT="${ROS_VARIANT:-desktop}" ./ros_install.sh || ! [ -f /opt/ros/jazzy/setup.bash ]; then
+  # ROS_VARIANT can be set in .env, see ros_install.sh for the default value
+  if ! ROS_VARIANT="$ROS_VARIANT" ./ros_install.sh || ! [ -f /opt/ros/jazzy/setup.bash ]; then
     error "ROS2 installation failed."
     exit 1
   fi

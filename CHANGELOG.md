@@ -11,6 +11,7 @@
 
 ### Modified
 
+- ROS is installed with the `ros-base` variant instead of `desktop`
 - install.sh runs in a single pass, the reboot is only needed at the end
 - **ENCRYPTION**
   - bags are now encrypted with [age](https://age-encryption.org), by the new cyclosafe-encryptor.service instead of a ROS node
