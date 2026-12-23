@@ -54,31 +54,13 @@ while true; do
 	sleep 2
 done
 
-systemctl stop cyclosafed.service
-
-wait_start_time=$(date +%s)
-max_wait_time=$SHUTDOWN_DELAY
-
-while systemctl is-active --quiet cyclosafed.service; do
-	current_time=$(date +%s)
-	elapsed_time=$((current_time - wait_start_time))
-	
-	if [ $elapsed_time -ge $max_wait_time ]; then
-		log "WARNING" "Service still active after ${max_wait_time}s timeout, forcing shutdown"
-		break
-	fi
-	
-	# Attendre 0.5 seconde avant de revérifier
-	sleep 0.5
-done
-
-if systemctl is-active --quiet cyclosafed.service; then
-	log "WARNING" "Shutdown while service still active (timeout reached)"
-else
-	service_stop_time=$(date +%s)
-	total_wait_time=$((service_stop_time - wait_start_time))
-	log "INFO" "Service stopped successfully after ${total_wait_time}s"
-fi
-
 log "INFO" "Shutting down system"
-shutdown -h now
+
+# systemd stops cyclosafed properly, then waits for the last bag to be encrypted.
+# The delays are bounded by the TimeoutStopSec of the services.
+if ! shutdown -h now; then
+	log "ERROR" "Normal shutdown failed, forcing it"
+	# A forced poweroff does not stop the services properly
+	systemctl stop cyclosafed.service
+	systemctl poweroff --force
+fi

@@ -24,6 +24,7 @@
 ### Removed
 
 - decryptor.py and the `.mcap.enc` format
+- .env: `$SHUTDOWN_DELAY`, replaced by a fixed 30s timeout in cyclosafed.service. gpio.sh lets systemd stop the services
 
 ## [1.2.0] - 2025-08-19
 

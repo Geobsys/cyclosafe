@@ -41,11 +41,9 @@ Service ayant plusieurs fonctions :
 - log des heures de démarrage et d'extinction du raspberry dans *****$CYCLOSAFE_LOGS**/cyclosafe.log*** + cause de l'extinction (batterie ou bouton)
 - lance le script python (**gpio.py**) et le relance indéfiniment s'il s'arrête de façon inattendue, sans interrompre l'enregistrement
 - teste la valeur de retour du script et déclenche l'arrêt du raspbbery ssi le code d'erreur correspond à un appui sur le bouton ou à un voltage trop faible sur la batterie.
-- déclenche l'arrêt du raspberry via ***sudo systemctl stop cyclosafe.service***. Respecte le délai configuré (`$SHUTDOWN_DELAY`), vérifie que le service a bien été arrêté (log de warning le cas échéant) et passe le raspberry en mode halt (extinction du bus d'alimentation, du bus USB, et consommation minimale de 23mA environ).
+- éteint le raspberry avec ***shutdown -h now***. systemd arrête alors proprement **cyclosafed.service** (30s au maximum, voir `TimeoutStopSec`), puis attend le chiffrement du dernier bag. Le raspberry passe ensuite en mode halt (extinction du bus d'alimentation, du bus USB, et consommation minimale de 23mA environ).
 
 ### Variables d'environnement liées
-
-> **SHUTDOWN_DELAY** : ajuste le temps du sleep  entre la commande d'arrêt du service cyclosafed.service et l'extinction du raspberry. La valeur du sleep étant définie à **SHUTDOWN_DELAY + 1**.
 
 > **CYCLOSAFE_LOGS** : définit le répertoire où on_off.log est enregistré
 

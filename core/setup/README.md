@@ -168,8 +168,6 @@ Définit l'ensemble des variables d'environnement utilisées par cyclosafe.
 
 > **SCRIPTS_PATH** : répertoire où trouver les différents scripts lancés par les services systemd. A priori équivalent à **$CYCLOSAFE_WORKSPACE/scripts**
 
-> **SHUTDOWN_DELAY** : temps imparti à l'arrêt du service [**cyclosafed.service**](systemd/README#cyclosafedservice) pour se terminer correctement avant d'éteindre le raspberry.
-
 > **LOW_BATTERY_PERCENT** : pourcentage de batterie (valuer flottante de 0 à 1) en dessous duquel `LOW` est affiché à côté de la batterie sur l'écran
 
 > **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel `FULL` est affiché sur l'écran et l'enregistrement n'est pas lancé.

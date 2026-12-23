@@ -53,7 +53,8 @@ EnvironmentFile=$env_file
 ExecStartPre=-/usr/bin/chronyc waitsync 12 0.1
 TimeoutStartSec=150
 ExecStart=/bin/bash -c "source \$SCRIPTS_PATH/launch_wrapper.sh"
-TimeoutStopSec=$SHUTDOWN_DELAY
+# Maximum time to close the last bag, then the service is killed
+TimeoutStopSec=30
 KillMode=mixed
 KillSignal=SIGINT
 RestartKillSignal=SIGINT

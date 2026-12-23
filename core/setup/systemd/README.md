@@ -32,7 +32,7 @@ Le signal utilisé pour la fermeture (**SIGINT**) est primordiale car il défini
 
 En cas d'enregistrement des données (**record:=true**), il est essentiel que le programme rosbag puisse terminer de vider son cache et d'écrire le fichier ***metadata.yaml***.
 
-Lors d'une fermeture brutale causée par un timeout de la procédure d'arrêt (délai ***TimeoutStopSec=6*** atteint) ou d'une coupure d'alimentation, il faut s'attendre à :
+Lors d'une fermeture brutale causée par un timeout de la procédure d'arrêt (délai ***TimeoutStopSec=30*** atteint) ou d'une coupure d'alimentation, il faut s'attendre à :
 - le dernier fichier .mcap (celui en cours d'écritureau moment de l'arrêt) ne sera pas compressé (.mcap au lieu .mcap.zstd)
 - une corruption possible du fichier .mcap en cours d'écriture (vérifiable avec **ros2 bag info ***chemin_du_dossier_bag*****)
 - une absence du fichier **metadata.yaml** contenant les métadonnées sur le bag et référencant l'ensemble des différentes fichiers .mcap (compressés ou non). Après avoir décompresser l'ensemble des bags en .zstd, celui-ci peut-être reconstruit à l'aide de **ros2 bag reindex ***chemin_du_dossier_bag*****.
@@ -40,8 +40,6 @@ Lors d'une fermeture brutale causée par un timeout de la procédure d'arrêt (d
 > Note: Le [**script d'import des enregistrements**](../../../scripts/README.md#réparation-des-corruptions) inclue une fonction permettant de réparer automatiquement les corruptions listées ci-dessus.
 
 ### Valeurs paramètrables
-
-**SHUTDOWN_DELAY** : ajuste le temps imparti à l'arrêt normal du service avant de lui envoyer un **SIGTERM** ou un **SIGKILL** (causant une probable corruption de données). ***TimeoutStopSec*** étant défini à **SHUTDOWN_DELAY + 1**.
 
 **CYCLOSAFE_RECORD** : définit le répertoire où les enregistrements sont sauvegardés. S'il se trouve sur une partition déclarée dans ***/etc/fstab***, **cyclosafed.service** et **cyclosafe-encryptor.service** ne démarrent pas tant qu'elle n'est pas montée (`RequiresMountsFor`). Le chemin est écrit dans les services à leur installation : les réinstaller s'il change.
 
@@ -55,7 +53,7 @@ Il est crucial que ce service démarre correctement car le script est responsabl
 - de l'affichage sur l'écran OLED
 - du monitoring de la tension de la batterie
 - du monitoring de l'espace restant sur la carte SD
-- de l'arrêt propre de cyclosafed.service
+- de l'extinction du raspberry, pendant laquelle systemd arrête proprement cyclosafed.service
 
 ## cyclosafe-encryptor.service
 
