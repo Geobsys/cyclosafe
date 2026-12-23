@@ -48,6 +48,8 @@ Lit les rapports **TPV** et **SKY** de gpsd pour publier les informations suivan
 - **ground_speed**: en kilomètres/h
 - **actives_sat**: nombre de satellites utilisés pour le fix
 
+Un message est publié à chaque rapport **TPV** reçu : la fréquence est celle du module GPS. Si le GPS ne répond plus, rien n'est publié.
+
 Si gpsd n'est pas joignable ou si la connexion est perdue, une nouvelle tentative est faite toutes les 10s.
 
 **Détail de l'interface** :
@@ -66,11 +68,6 @@ ros2 interface show cyclosafe_interfaces/msg/NavSatInfo
 > - port TCP de gpsd
 > - **défaut** : *2947*
 
-> **period** : float
-> - interval auquel les rapports reçus de gpsd sont lus et le dernier état connu est publié.
-> - **défaut** : *1.0*
-> - **unité** : secondes
-
 > **start_time** : float
 > - peut-être précisée dans le cadre d'une launch description pour référencer tous les noeuds sur un même départ. Non utilisée dans les faits car les timestamp attribués aux messages ne prennent pas compte de cette valeur.
 > - **défaut** : *0.0*
@@ -79,7 +76,7 @@ ros2 interface show cyclosafe_interfaces/msg/NavSatInfo
 ### Example
 
 ~~~
-ros2 run cyclosafe gps --ros-args -p period:=1.0
+ros2 run cyclosafe gps
 
 ros2 topic echo /gps
 ~~~

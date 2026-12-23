@@ -46,9 +46,7 @@ sensors_list = [
 		transform=None,
 		topic="gps",
 		color=None,
-		parameters=[{
-				'period': 1.0,
-		}],
+		parameters=[],
 	),
 	Sensor(
 		type=SensorTypeEnum.Lidar360Sensor,
