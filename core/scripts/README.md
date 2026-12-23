@@ -75,3 +75,7 @@ Service ayant plusieurs fonctions :
 > **LOW_STORAGE_TRESHOLD** : espace de stockage (en MO) disponible en dessous duquel l'enregistrement n'est pas lancé.
 
 > **CYCLOSAFE_LOGS** : définit le répertoire où on_off.log est enregistré
+
+## count_sensors.py
+
+Affiche le nombre de capteurs activés dans une config (par défaut le **config.py** du package **cyclosafe**). Utilisé par **launch_wrapper.sh** pour savoir combien de noeuds doivent tourner (un par capteur activé, plus l'enregistrement) et signaler ceux qui manquent dans le log.

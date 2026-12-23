@@ -23,7 +23,6 @@
   - unencrypted bags left by a power cut are encrypted after the next boot
   - corrupted files are detected when decrypting
   - `$PUBLIC_KEY_PATH` refers to a list of public keys (recipients.txt), the existing RSA key is still used
-  - `$EXPECTED_NODES` default value decreased to 5
 - encrypted records are compressed inside of the mcap files
 - bag_converter.py: the JPEG images are exported as recorded, without being encoded again
 - gpx_exporter.py: uses the GPS time instead of the clock of the raspberry, when available
@@ -45,6 +44,7 @@
 - camera_webcam node, obsolete
 - ASerialSensor class, not used anymore
 - `start_time` parameter of the nodes, not used anymore
+- .env: `$EXPECTED_NODES`, now deduced from the enabled sensors of the config
 - .env: `$SHUTDOWN_DELAY`, replaced by a fixed 30s timeout in cyclosafed.service. gpio.sh lets systemd stop the services
 
 ## [1.2.0] - 2025-08-19

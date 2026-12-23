@@ -190,6 +190,4 @@ Définit l'ensemble des variables d'environnement utilisées par cyclosafe.
 
 > **PUBLIC_KEY_PATH** : chemin vers le fichier des clés publiques utilisées pour chiffrer les bags ([**recipients.txt**](recipients.txt)).
 
-> **EXPECTED_NODES** : définit le nombre de noeud attendu par le service systemd **cyclosafed.service**. S'il en manque, un avertissement est ajouté au log (seule l'absence de l'enregistrement provoque un redémarrage). Ex : avec tous les noeuds actifs (2*lidars + 1*gps + 1*camera + 1*bag_recorder = 5).
-
-> **CYCLOSAFE_CONFIG** : chemin absolu vers un fichier de configuration des capteurs, utilisé par **cyclosafed.service** à la place de [**config.py**](../src/cyclosafe/launch/config.py). Vide par défaut. Si le fichier n'existe pas, une erreur est ajoutée au log et **rien n'est enregistré**. Penser à adapter **EXPECTED_NODES** si le nombre de capteurs change.
+> **CYCLOSAFE_CONFIG** : chemin absolu vers un fichier de configuration des capteurs, utilisé par **cyclosafed.service** à la place de [**config.py**](../src/cyclosafe/launch/config.py). Vide par défaut. Si le fichier n'existe pas, une erreur est ajoutée au log et **rien n'est enregistré**.

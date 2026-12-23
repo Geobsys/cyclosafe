@@ -44,8 +44,6 @@ fi
 if [ $DISK_USAGE -lt $LOW_STORAGE_TRESHOLD ]; then
 	log "INFO" "Low storage detected ($DISK_USAGE MB available). Recording disabled"
 	RECORD_OPTION="false"
-	# The recorder is not started
-	EXPECTED_NODES=$((EXPECTED_NODES - 1))
 else
 	log "INFO" "Storage OK ($DISK_USAGE MB available). Recording enabled"
 fi
@@ -60,6 +58,17 @@ if [ -n "$CYCLOSAFE_CONFIG" ]; then
 	CONFIG_OPTION=("config:=$CYCLOSAFE_CONFIG")
 fi
 log "INFO" "Sensors config: ${CYCLOSAFE_CONFIG:-default}"
+
+# Number of nodes that should be running: one per enabled sensor, and the recorder
+if EXPECTED_NODES=$(python3 "$SCRIPTS_PATH/count_sensors.py" ${CYCLOSAFE_CONFIG:+"$CYCLOSAFE_CONFIG"} | tail -n 1) \
+		&& [[ "$EXPECTED_NODES" =~ ^[0-9]+$ ]]; then
+	if [ "$RECORD_OPTION" = "true" ]; then
+		EXPECTED_NODES=$((EXPECTED_NODES + 1))
+	fi
+else
+	log "WARNING" "Unable to count the sensors of the config, missing nodes will not be reported"
+	EXPECTED_NODES=0
+fi
 
 # Gestionnaire de signal SIGINT
 cleanup() {
