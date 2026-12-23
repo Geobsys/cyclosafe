@@ -22,13 +22,15 @@
 
   <!-- <run_depend>message_runtime</run_depend> -->
   <exec_depend>rclpy</exec_depend>
-  <exec_depend>python3-serial</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>gps_msgs</exec_depend>
-  <exec_depend>ldlidar_component</exec_depend>
+  <exec_depend>cyclosafe_config</exec_depend>
+  <exec_depend>rplidar_ros</exec_depend>
+  <exec_depend>python3-opencv</exec_depend>
   <exec_depend>python3-smbus</exec_depend>
-  <exec_depend>picamera2</exec_depend>
+  <!-- No rosdep key exists for python3-picamera2 (installed by setup/ros_install.sh)
+       and python3-gps (installed by setup/install.sh) -->
 
   <export>
     <build_type>ament_python</build_type>
