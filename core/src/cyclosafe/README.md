@@ -119,52 +119,6 @@ La caméra est configurée en mode vidéo avec la configuration donnée en param
 > - **défaut** : *0.0*
 > - **unité** : secondes depuis l'epoch
 
-## camera_webcam.py (obsolete)
-
-Hérite de ACamera.
-
-Utilise **opencv2** pour capturer les images.
-
-Utilise **opencv2** pour compresser les images en *JPEG*.
-
-Noeud permettant de capturer des images sur une webcam traditionnelle (d'un laptop) et publier des images sous forme de *sensor_msgs/msg/CompressedImage* sur le topic **/images/compressed**.
-
-L'origine de ce noeud était de faciliter les tests initiaux en testant la classe ACamera directement depuis l'host. 
-
-Obsolete car :
-- le **core** du projet n'est plus destiné à être installé sur l'host. 
-- pas testé depuis un certain nombre de modifs sur la classe ACamera
-
-> **resolution** : [int, int]
-> - définit la résolution *[largeur, hauteur]* des images capturées.
-> - **défaut** : *[800, 600]*
-> - **unité** : px
-
-> **interval** : float
-> - interval auquel les images sont prises
-> - **défaut** : *0.5*
-> - **unité** : secondes
-
-> **compression** : int
-> - définit l'indice de qualité de la compression JPEG : 100 correspondant à la meilleure qualité.
-> - **défaut** : *95*
-> - **unité** : indice de 0 à 100
-
-> **period** : float
-> - interval auquel sont lues et parsées les données disponibles.
-> - Seule la **dernière** donnée valide est prise en compte. Exemple : je lis des données envoyées à 10Hz sur un interval de 5Hz, j'aurais 5 données/secondes (et non pas 10 données réparties sur 5 lectures) et la distance lue correspondra toujours à **la distance la plus récente**.
-> - **défaut** : *0.05*
-> - **unité** : secondes
-
-> **preview** : boolean
-> - détermine si une preview de la caméra doit être activé au démarrage. Fonctionne seulement avec la console physique du raspberry et pas avec les pseudo-ttys (ssh, screen command, etc...).
-> - **défaut** : False
-
-> **start_time** : float
-> - peut-être précisé dans le cadre d'une launch description pour référencer tous les noeuds sur un même départ. Utilisé par la fonction save_files de ACamera pour nommer les images sur un temps relatif au début de l'enregistrement.
-> - **défaut** : *0.0*
-> - **unité** : secondes depuis l'epoch
-
 # Classes
 
 ## ASerialSensor
