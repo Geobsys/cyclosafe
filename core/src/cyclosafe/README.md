@@ -69,11 +69,6 @@ ros2 interface show gps_msgs/msg/GPSFix
 > - port TCP de gpsd
 > - **défaut** : *2947*
 
-> **start_time** : float
-> - peut-être précisée dans le cadre d'une launch description pour référencer tous les noeuds sur un même départ. Non utilisée dans les faits car les timestamp attribués aux messages ne prennent pas compte de cette valeur.
-> - **défaut** : *0.0*
-> - **unité** : secondes depuis l'epoch
-
 ### Example
 
 ~~~
@@ -113,11 +108,6 @@ La caméra est configurée en mode vidéo avec la configuration donnée en param
 > - détermine si une preview de la caméra doit être activé au démarrage. Fonctionne seulement avec la console physique du raspberry et pas avec les pseudo-ttys (ssh, screen command, etc...).
 > - **défaut** : False
 
-> **start_time** : float
-> - peut-être précisée dans le cadre d'une launch description pour référencer tous les noeuds sur un même départ. Utilisé par la fonction save_files de ACamera pour nommer les images sur un temps relatif au début de l'enregistrement.
-> - **défaut** : *0.0*
-> - **unité** : secondes depuis l'epoch
-
 # Classes
 
 ## ACamera
@@ -143,7 +133,6 @@ Fournit une base commune à des noeuds caméras utilisant des librairies différ
 - **interval**
 - **compression**
 - **preview**
-- **start-time**
 
 # Launch description
 
@@ -213,13 +202,12 @@ La structure de [**cyclosafe.launch.py**](launch/cyclosafe.launch.py) n'est pas 
 
 1. **Execution de la fonction opaque launch_setup()** avec le contexte (cad. les arguments transmis avec la commande **ros2 launch cyclosafe cyclosafe.launch.py [...args])**
 2. **Résolution des arguments**
-3. **Prise du start_time**, valeur qui sera transmise en paramètre à chacun des noeuds lancés
+3. **Prise de l'heure de démarrage**, qui donne son nom au dossier de l'enregistrement
 4. **Optionnel si l'argument record** est à **true** : 
       - lancement de l'enregistrement du rosbag avec `ros2 bag record`.
       - si `encrypt:=false` : création du fichier `.no_encryption`, pour que l'enregistrement ne soit pas chiffré.
 5. **Lancement de chaque noeud** à partir de la liste des capteurs importée depuis **config.py**
    - les noeuds avec **enable=false** sont ignorés
-   - **start_time** est transmis à chaque noeud
    - un délai est éventuellement ajouté en fonction de l'agument **delay**
    - le **log_level** associé au noeud est ajusté sur celui spécifique au noeud, ou à défaut celui de la config
 6. La description finale est renvoyée pour être lancée

@@ -36,7 +36,6 @@ class GPSPublisher(Node):
 		super().__init__('gps')
 		self.declare_parameter('host', '127.0.0.1', ParameterDescriptor(description="gpsd host"))
 		self.declare_parameter('gpsd_port', '2947', ParameterDescriptor(description="gpsd port"))
-		self.declare_parameter('start_time', 0.0, ParameterDescriptor(description="Time to be used as the beginning of the simulation. Float value of seconds since epoch."))
 		self.host = self.get_parameter('host').get_parameter_value().string_value
 		self.gpsd_port = self.get_parameter('gpsd_port').get_parameter_value().string_value
 

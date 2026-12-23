@@ -43,6 +43,7 @@
 - sd_flash.sh, replaced by Raspberry Pi Imager
 - camera_webcam node, obsolete
 - ASerialSensor class, not used anymore
+- `start_time` parameter of the nodes, not used anymore
 - .env: `$SHUTDOWN_DELAY`, replaced by a fixed 30s timeout in cyclosafed.service. gpio.sh lets systemd stop the services
 
 ## [1.2.0] - 2025-08-19

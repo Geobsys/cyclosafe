@@ -128,16 +128,13 @@ def launch_setup(context):
         if sensor.port is None:
             print(f"Warning: port not found, sensor {sensor.topic} is not started")
             continue
-        params = sensor.parameters.copy()
-        params.append({'start_time': float(time_start)})
-
         node = Node(
             package=sensor.package,
             executable=sensor.executable,
             namespace=sensor.namespace,
             output='screen',
             emulate_tty=True,
-            parameters=params,
+            parameters=sensor.parameters,
             # A failing sensor is restarted alone, without interrupting the others
             respawn=True,
             respawn_delay=RESPAWN_DELAY,

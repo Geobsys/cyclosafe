@@ -33,7 +33,6 @@ class AImagePublisher(Node):
 			self.declare_parameter('interval', 0.5, ParameterDescriptor(description="Interval during each image"))
 			self.declare_parameter('compression', 95, ParameterDescriptor(description="Compression level [0-100]"))
 			self.declare_parameter('preview', False, ParameterDescriptor(description="Enable/Disable preview. Only before start"))
-			self.declare_parameter('start_time', 0.0, ParameterDescriptor(description="Time to be used as the beginning of the simulation. Float value of seconds since epoch."))
 			self.declare_parameter('no_compression', False, ParameterDescriptor(description="Disable jpeg compression. Use Image instead of CompressedImage."))
 			self.declare_parameter('watchdog_timeout', 15.0, ParameterDescriptor(description="Exit if no image was published for this duration in seconds, so that the node gets respawned. 0 to disable."))
 			self.update_parameters()
