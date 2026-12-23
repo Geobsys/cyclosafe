@@ -11,7 +11,6 @@ Chaque noeud peut-être lancé indépendemment ou l'ensemble des noeuds sont lan
 - [Structure](#structure)
 	- [cyclosafe](#cyclosafe)
 	- [cyclosafe\_config](#cyclosafe_config)
-	- [cyclosafe\_interfaces](#cyclosafe_interfaces)
 	- [cyclosafe\_lidar](#cyclosafe_lidar)
 	- [rplidar\_ros2](#rplidar_ros2)
 
@@ -51,13 +50,6 @@ Contient :
 Package python dont la seule fonction est d'exporter les classes `Sensor` et `SensorTypeEnum`, utiles à l'intégration d'un node dans une launch description, en permettant d'uniformiser la déclaration des paramètres à travers plusieurs launch description.
 
 Ces classes sont également utilisées par l'environnement [**viewer/**](../viewer/README.md), raison pour laquelle elles sont isolées dans un package.
-
-## cyclosafe_interfaces
-
-Définit les interfaces ROS 2 propres au projet, à savoir :
-- ***cyclosafe_interfaces/srv/SaveImages (obsolete)*** : service permettant l'interaction entre le noeud hub (supprimé) et le noeud caméra. Demande au noeud caméra d'enregistrer les images prises sur les X dernières secondes.
-
-[**src/cyclosafe_interfaces/README.md**](src/cyclosafe_interfaces/README.md)
 
 ## cyclosafe_lidar
 

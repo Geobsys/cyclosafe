@@ -26,7 +26,6 @@ Ce dossier contient l'ensemble des packages et utilitaires permettant de visuali
 > 
 > [**src/**](core/README.md) : répertoire contenant le code source des outils de visualisation et d'analyse, c'est àdire:
 >   - [**cyclosafe_config**](../core/src/cyclosafe_config/README.md) : symlink vers le package python cyclosafe_config du [**core/**](../core/), nécessaire  sur l'hôte car utilisé par `cyclosafe_viewer`.
->   - [**cyclosafe_interfaces**](../core/src/cyclosafe_interfaces/README.md) : symlink vers le package python cyclosafe_interfaces du [**core/**](../core/), nécessaire  sur l'hôte car utilisé par le script [`gpx_exporter`](../scripts/README.md#gpx_exporterpy).
 >   - [**cyclosafe_player**](src/cyclosafe_player/README.md) : package python permettant de jouer et de contrôler la lecture de rosbag et de visualiser graphiquement des distances
 >   - [**cyclosafe_viewer**](src/cyclosafe_viewer/README.md) : package python permettant de visualiser les données sur Rviz
 >   - [**mapviz (submodule)**](src/mapviz/README.md) : package extérieur permettant de visualiser des données ROS2 (comme RViz) sur des cartes et de les intégrer à des outils cartographiques.

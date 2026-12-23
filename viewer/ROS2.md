@@ -190,7 +190,7 @@ C'est sur cet outil que repose la visualisation des données dans l'espace via *
 
 Système de communication synchrone entre deux [noeuds](#node---noeud), offrant la possibilité de réponse à une demande.
 
-<ins>**Ex**</ins> : le [**noeud**](#node---noeud) **caméra** de **cyclosafe_core** offre un [service](#service) ```cyclosafe_interfaces/srv/SaveImages``` permettant de demander l'enregistrement dans des fichiers des dernières images prises.
+<ins>**Ex**</ins> : les [**noeuds**](#node---noeud) **rplidar_node** offrent un [service](#service) ```stop_motor``` (*std_srvs/srv/Empty*) permettant d'arrêter la rotation du lidar.
 
 ## tf2
 

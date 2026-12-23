@@ -96,11 +96,6 @@ Noeud permettant de capturer et publier des images sous forme de *sensor_msgs/ms
 
 La caméra est configurée en mode vidéo avec la configuration donnée en paramètre. Le format utilisé est RGB888.
 
-> **queue_size** : int
-> - Définit la taille du *deque* qui met en cache les images pour un éventuel traitement ou enregistrement ultérieur. Si définit à **0**, aucune image n'est mise en cache.
-> - **défaut** : *0*
-> - **unité** : nombres d'images
-
 > **resolution** : [int, int]
 > - définit la résolution *[largeur, hauteur]* des images capturées.
 > - **défaut** : *[800, 600]*
@@ -140,11 +135,6 @@ L'origine de ce noeud était de faciliter les tests initiaux en testant la class
 Obsolete car :
 - le **core** du projet n'est plus destiné à être installé sur l'host. 
 - pas testé depuis un certain nombre de modifs sur la classe ACamera
-
-> **queue_size** : int
-> - Définit la taille du *deque* qui met en cache les images pour un éventuel traitement ou enregistrement ultérieur. Si définit à **0**, aucune image n'est mise en cache.
-> - **défaut** : *0*
-> - **unité** : nombres d'images
 
 > **resolution** : [int, int]
 > - définit la résolution *[largeur, hauteur]* des images capturées.
@@ -283,46 +273,11 @@ Fournit une base commune à des noeuds caméras utilisant des librairies différ
 
 ### Paramètres
 
-- **queue_size**
 - **resolution**
 - **interval**
 - **compression**
 - **preview**
 - **start-time**
-
-### cyclosafe_interfaces/srv/SaveImages
-
-ACamera expose le noeud à l'utilisation du service *cyclosafe_interfaces/srv/SaveImages*.
-
-Utilisé en conjonction avec un cache d'images **queue_size > 0**. Permet de demander au noeud l'enregistrement vers des fichiers des images prises dans les X dernières millisecondes.
-
-<ins>**Exemple**</ins> :
-
-~~~
-ros2 run cyclosafe camera_pi --ros-args -p queue_size:=200 -p interval:=0.5
-~~~
-Dans un autre terminal :
-~~~
-ros2 service call /save_images cyclosafe_interfaces/srv/SaveImages '{time: 1000, path: /home/user/Downloads}' 
-~~~
-Enregistre les images prises pendant la dernière seconde vers */home/user/Downloads*
-
-<ins>**Résultat</ins>** :
-~~~
-requester: making request: cyclosafe_interfaces.srv.SaveImages_Request(time=1000, path='./Downloads')
-
-response:
-cyclosafe_interfaces.srv.SaveImages_Response(result=0)
-~~~
-
-Le nom de chaque image correspond au timestamp (au moment de la prise de la photo) relatif au paramètre **start_time** du noeud. Ainsi si l'image une image est prise *31.5s* après le début des enregistrements, elle se nommera *out_path/31500.jpg*.
-
-La propriété **result** de la réponse indique si l'opération a échoué ou non:
-- **result=0** : succès
-- **result=1** : succès partiel, certaines images ont été enregistrées mais le cache n'était pas suffisamment grand pour respecter la contrainte de temps donné par **time**.
-- **result=2** : échec, voir les logs du noeud camera pour le détail de l'erreur
-
-Si une image a déjà été enregistrée dans le dossier donné en paramètre, elle n'est pas enregistrée en double.
 
 # Launch description
 
