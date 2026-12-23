@@ -11,10 +11,10 @@
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
 
-from rclpy.node import Node, ParameterDescriptor
+from rclpy.node import Node
 from rcl_interfaces.msg import ParameterDescriptor
 from sensor_msgs.msg import CompressedImage, Image
-from abc import abstractmethod
+from abc import ABC, abstractmethod
 import os, time, threading
 import cv2
 from rclpy.time import Time
@@ -22,7 +22,7 @@ from typing import Any
 
 WATCHDOG_INIT_TIME = 15.0
 
-class AImagePublisher(Node):
+class AImagePublisher(Node, ABC):
 
 	def __init__(self):
 		super().__init__('camera_publisher')
@@ -49,7 +49,7 @@ class AImagePublisher(Node):
 
 			self.init_camera()
 			
-			if self.no_compression == False:
+			if not self.no_compression:
 				self.pub = self.create_publisher(CompressedImage, 'images/compressed', 10)
 			else:
 				self.pub = self.create_publisher(Image, 'images', 10)
@@ -57,7 +57,7 @@ class AImagePublisher(Node):
 		
 		except RuntimeError as e:
 			self.get_logger().error(f'Failed to init camera: {str(e)}')
-			raise e
+			raise
 	
 		self.get_logger().info('Camera publisher node started')
 
@@ -88,33 +88,22 @@ class AImagePublisher(Node):
 		pass
 
 	def compress(self, image_array) -> Any:
-		# try:
-		# 	bgr_img = cv2.cvtColor(image_array, cv2.COLOR_RGB2BGR)
-		# except cv2.error as e:
-		# 	self.get_logger().error(f"Color conversion failed: {str(e)}")
-		# 	return
-		
-		# Encoder l'image en JPEG avec le niveau de compression défini
-		encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), self.compression]
-		
-		# Vérification avant encodage
-		if image_array is None or image_array.size == 0:
-			self.get_logger().warn("Image is empty after color conversion!")
-			return
-		
-		_, compressed_img = cv2.imencode('.jpg', image_array, encode_param)
-		return (compressed_img)
+		"""Encode a BGR image in JPEG, with the quality set by the compression parameter"""
+		success, compressed_img = cv2.imencode('.jpg', image_array, [cv2.IMWRITE_JPEG_QUALITY, self.compression])
+		if not success:
+			raise RuntimeError("JPEG encoding failed")
+		return compressed_img
 
 	def publish(self, stamp: Time, img_data):
-		if self.no_compression == False:
+		if not self.no_compression:
 			msg = CompressedImage()
 			msg.format = 'jpeg'
 			msg.data = bytes(img_data.tobytes())
 		else:
 			msg = Image()
 			msg.height, msg.width = img_data.shape[:2]
-			msg.encoding = 'bgr8'  # ou 'rgb8' selon votre format
-			msg.step = msg.width * 3  # 3 bytes per pixel for BGR/RGB
+			msg.encoding = 'bgr8'
+			msg.step = msg.width * 3  # 3 bytes per pixel
 			msg.is_bigendian = False
 			msg.data = bytes(img_data.flatten().tobytes())
 		
@@ -136,7 +125,7 @@ class AImagePublisher(Node):
 			if image_array is None:
 				return
 			
-			if self.no_compression == False:
+			if not self.no_compression:
 				image_compressed = self.compress(image_array)
 				self.publish(stamp, image_compressed)
 			else:

@@ -1,5 +1,5 @@
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -38,8 +38,6 @@ class ImagePublisherPy(AImagePublisher):
 		if self.preview:
 			self.cam.start_preview(Preview.DRM)
 		self.count = 0
-		#self.cam.options["quality"] = self.quality
-		#self.cam.options["compress_level"] = 2
 		self.cam.start()
 
 	def capture(self) -> tuple[Any, Time]:
@@ -53,12 +51,10 @@ class ImagePublisherPy(AImagePublisher):
 			request.release()
 		stamp = self.sensor_time_to_stamp(sensor_ns)
 
-		# Vérification que l'image n'est pas vide
 		if image is None or image.size == 0:
 			self.get_logger().warn("Captured image is empty!")
 			return (None, stamp)
 		
-		# Vérification des dimensions de l'image
 		self.get_logger().debug(f"Captured image shape: {image.shape}, dtype: {image.dtype}")
 		
 		return (image, stamp)
