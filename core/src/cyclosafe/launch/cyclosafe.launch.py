@@ -17,7 +17,7 @@ from launch.actions import DeclareLaunchArgument, OpaqueFunction, SetEnvironment
 from launch_ros.actions import Node
 from launch.substitutions import TextSubstitution, LaunchConfiguration
 import time
-import os, sys
+import os, shutil, sys
 import importlib.util
 from typing import List
 
@@ -89,6 +89,18 @@ def setup_directory(parent_dir: str, time_start: float) -> str:
     os.mkdir(os.path.join(path, "logs"), 0o755)
     return (path)
 
+def save_config(config_path: str, record_path: str):
+    """Keep the config with the record, to know later how the data was acquired"""
+    if config_path:
+        config_path = os.path.expanduser(config_path)
+    else:
+        config_path = os.path.join(launch_dir, 'config.py')
+    try:
+        shutil.copyfile(config_path, os.path.join(record_path, 'config.py'))
+    except OSError as e:
+        # Not a reason to lose the record
+        print(f"Warning: Could not save the config in the record: {e}")
+
 def launch_setup(context):
     parent_dir = LaunchConfiguration('out_path').perform(context)
     log_level = LaunchConfiguration('log_level').perform(context)
@@ -103,6 +115,7 @@ def launch_setup(context):
     ld = []
     if record:
         path = setup_directory(parent_dir, time_start)
+        save_config(config_path, path)
         if not encrypt:
             # Tells cyclosafe-encryptor.service to leave this record as it is
             open(os.path.join(path, ".no_encryption"), "w").close()

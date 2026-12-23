@@ -205,6 +205,7 @@ La structure de [**cyclosafe.launch.py**](launch/cyclosafe.launch.py) n'est pas 
 3. **Prise de l'heure de démarrage**, qui donne son nom au dossier de l'enregistrement
 4. **Optionnel si l'argument record** est à **true** : 
       - lancement de l'enregistrement du rosbag avec `ros2 bag record`.
+      - copie de la config utilisée dans le dossier de l'enregistrement, sous le nom `config.py`, pour savoir plus tard comment les données ont été prises.
       - si `encrypt:=false` : création du fichier `.no_encryption`, pour que l'enregistrement ne soit pas chiffré.
 5. **Lancement de chaque noeud** à partir de la liste des capteurs importée depuis **config.py**
    - les noeuds avec **enable=false** sont ignorés
