@@ -31,6 +31,7 @@
 - the shutdown button is handled by the kernel (`gpio-shutdown` overlay) instead of gpio.py, and must be held for 1s. On a device already installed, run install.sh and setup_services.sh again then reboot
 - cyclosafe.launch.py
   - the `log_level` argument was ignored, it now applies to every sensor without its own `log_level`
+  - fails if the `config` file does not exist, instead of using the default one
 
 ### Removed
 

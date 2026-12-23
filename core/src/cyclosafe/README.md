@@ -167,6 +167,7 @@ ros2 launch cyclosafe cyclosafe.launch.py record:=true encrypt:=false
 > - défaut: **"""**
 > - précise un chemin vers une config personnalisée à lancer
 > - par défaut, utilise le fichier **config.py** situé dans le même dossier que la launch description.
+> - si le fichier n'existe pas, le lancement échoue
 
 > **record** : str
 > - défaut: **"false""**

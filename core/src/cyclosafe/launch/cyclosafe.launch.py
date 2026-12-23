@@ -1,5 +1,5 @@
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -33,7 +33,11 @@ def str2bool(v):
     return v.lower() in ("yes", "true", "t", "1")
 
 def import_sensors_list(config_path=None):
-    if config_path and os.path.exists(config_path):
+    if config_path:
+        config_path = os.path.expanduser(config_path)
+        # Never fall back on the default config: the wrong sensors would be recorded
+        if not os.path.isfile(config_path):
+            raise FileNotFoundError(f"Config file not found: {config_path}")
         module_name = os.path.basename(config_path).replace('.py', '')
         spec = importlib.util.spec_from_file_location(module_name, config_path)
         config_module = importlib.util.module_from_spec(spec)
