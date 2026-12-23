@@ -46,6 +46,7 @@
 - camera_webcam node, obsolete
 - ASerialSensor class, not used anymore
 - `start_time` parameter of the nodes, not used anymore
+- .env: `$GPS_SERIAL_PORT` and `$GPS_BAUDRATE`, now set in core/setup/gpsd/gpsd.default
 - .env: `$EXPECTED_NODES`, now deduced from the enabled sensors of the config
 - .env: `$SHUTDOWN_DELAY`, replaced by a fixed 30s timeout in cyclosafed.service. gpio.sh lets systemd stop the services
 

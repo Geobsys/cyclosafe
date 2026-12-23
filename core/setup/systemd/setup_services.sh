@@ -81,14 +81,7 @@ sudo cp "$parent_path/cyclosafe-journald.conf" /etc/systemd/journald.conf.d/90-c
 
 info "Configuring GPS time synchronisation (gpsd + chrony + PPS)"
 
-# -n: read the GPS without waiting for a client (required by chrony)
-# -b: read-only, gpsd does not change the GPS module configuration
-cat << EOF | sudo tee /etc/default/gpsd
-START_DAEMON="true"
-USBAUTO="false"
-DEVICES="$GPS_SERIAL_PORT"
-GPSD_OPTIONS="-n -b -s ${GPS_BAUDRATE:-9600}"
-EOF
+sudo cp $parent_path/../gpsd/gpsd.default /etc/default/gpsd
 
 sudo cp $parent_path/../chrony/cyclosafe-gps.conf /etc/chrony/conf.d/cyclosafe-gps.conf
 # No RTC: allow chrony to step the clock at any time if the offset exceeds 1s

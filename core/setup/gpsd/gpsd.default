@@ -1,0 +1,11 @@
+# Cyclosafe: GPS configuration
+# Installed as /etc/default/gpsd by setup/systemd/setup_services.sh, to run again after a change
+
+START_DAEMON="true"
+USBAUTO="false"
+# Serial port of the GPS, as wired on the board
+DEVICES="/dev/ttyAMA4"
+# -n: read the GPS without waiting for a client (required by chrony)
+# -b: read-only, gpsd does not change the GPS module configuration
+# -s: baudrate of the serial port
+GPSD_OPTIONS="-n -b -s 9600"

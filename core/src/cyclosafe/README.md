@@ -35,7 +35,7 @@ ros2 run cyclosafe [executable] --ros-args -r __ns:=/lidar1
 
 ## gps.py
 
-Client **gpsd**. Le port série du GPS est lu exclusivement par gpsd (qui fournit aussi l'heure système via chrony, voir [**services systemd**](../../setup/systemd/README.md#synchronisation-de-lheure-gpsd--chrony)). Le port et le baudrate sont donc définis par `GPS_SERIAL_PORT` et `GPS_BAUDRATE` dans le fichier **.env**, et non par des paramètres du noeud.
+Client **gpsd**. Le port série du GPS est lu exclusivement par gpsd (qui fournit aussi l'heure système via chrony, voir [**services systemd**](../../setup/systemd/README.md#synchronisation-de-lheure-gpsd--chrony)). Le port et le baudrate sont donc définis dans [**gpsd.default**](../../setup/gpsd/gpsd.default), et non par des paramètres du noeud.
 
 Lit les rapports **TPV** et **SKY** de gpsd pour publier les informations suivantes sous forme de *gps_msgs/msg/GPSFix* sur le topic **/gps**:
 

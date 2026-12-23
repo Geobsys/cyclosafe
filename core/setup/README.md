@@ -174,17 +174,15 @@ Ce fichier est propre à chaque raspberry et n'est pas suivi par git. Il est cr�
 
 Pour le modifier avant l'installation : `cp .env.template .env`
 
+Les modifications sont prises en compte au redémarrage du raspberry, sauf pour **CYCLOSAFE_RECORD**.
+
 Les valeurs doivent être écrites en entier : systemd ne remplace pas les variables (`$HOME`, ...).
 
 > **CYCLOSAFE_WORKSPACE** : répertoire où se trouve les dossiers principaux de cyclosafe (cad le sous-dossier **core** du repo)
 
-> **CYCLOSAFE_RECORD** : répertoire où sauvegarder les enregistrement de données
+> **CYCLOSAFE_RECORD** : répertoire où sauvegarder les enregistrement de données. Après l'avoir modifié, relancer **setup_services.sh**.
 
 > **CYCLOSAFE_LOGS** : répertoire où sauvegarder les logs des différents scripts ([**gpio.sh**](../scripts/README#gpiosh) et [**launch_wrapper.sh**](../scripts/README#launch_wrappersh))
-
-> **GPS_SERIAL_PORT** : serial device sur lequel est branché le GPS. Lu exclusivement par gpsd (écrit dans ***/etc/default/gpsd*** par `setup_services.sh`).
-
-> **GPS_BAUDRATE** : baudrate du port série du GPS, utilisé par gpsd.
 
 > **SCRIPTS_PATH** : répertoire où trouver les différents scripts lancés par les services systemd. A priori équivalent à **$CYCLOSAFE_WORKSPACE/scripts**
 

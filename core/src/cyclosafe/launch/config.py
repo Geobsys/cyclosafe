@@ -1,5 +1,5 @@
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -40,7 +40,7 @@ sensors_list = [
 		package="cyclosafe",
 		executable="gps",
 		namespace="",
-		description="gps node (gpsd client, serial port set by GPS_SERIAL_PORT in .env)",
+		description="gps node (gpsd client, serial port set in setup/gpsd/gpsd.default)",
 		port="",
 		transform=None,
 		topic="gps",
