@@ -1,5 +1,6 @@
 
 #Cyclosafe specifics
+dtoverlay=i2c6,pins_0_1
 dtoverlay=pps-gpio,gpiopin=18
 dtoverlay=uart3
 dtoverlay=uart4

@@ -60,13 +60,23 @@ if ! grep -q "^#Cyclosafe specifics" /boot/firmware/config.txt; then
   sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
   sudo tee -a /boot/firmware/config.txt < ./config.txt > /dev/null || exit 1
   boot_changed=1
-elif ! grep -q "^dtoverlay=gpio-shutdown" /boot/firmware/config.txt; then
-  # Installed before the shutdown button was handled by the kernel
-  sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
-  button_overlay=$(grep "^dtoverlay=gpio-shutdown" ./config.txt) || exit 1
-  sudo sed -i "/^#Cyclosafe specifics/a $button_overlay" /boot/firmware/config.txt || exit 1
-  boot_changed=1
+else
+  # Options added since the device was installed
+  config_saved=0
+  for option in "dtoverlay=gpio-shutdown" "dtoverlay=i2c6"; do
+    if ! grep -q "^$option" /boot/firmware/config.txt; then
+      [ "$config_saved" = "1" ] || sudo cp /boot/firmware/config.txt /boot/firmware/config.txt.backup
+      config_saved=1
+      line=$(grep "^$option" ./config.txt) || exit 1
+      sudo sed -i "/^#Cyclosafe specifics/a $line" /boot/firmware/config.txt || exit 1
+      boot_changed=1
+    fi
+  done
 fi
+
+# Creates /dev/i2c-6, used by the battery gauge and the screen
+sudo mkdir -p /etc/modules-load.d
+echo i2c-dev | sudo tee /etc/modules-load.d/cyclosafe-i2c.conf > /dev/null || exit 1
 
 if [ "$IMAGE_BUILD" != "1" ]; then
   # Same effect as ipv6.disable=1, without waiting for the reboot: ipv6 breaks some downloads

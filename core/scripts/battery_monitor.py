@@ -16,9 +16,10 @@
 
 import time
 from bq34z100 import BQ34Z100
+from gpio import GAUGE_I2C_BUS
 
 def main():
-	gauge = BQ34Z100(1)
+	gauge = BQ34Z100(GAUGE_I2C_BUS)
 
 	while not gauge.scan():
 		time.sleep(2)

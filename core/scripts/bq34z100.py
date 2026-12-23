@@ -35,7 +35,7 @@ class BQ34Z100:
 	_CMD_CURRENT = (0x10)
 	_CMD_FLAGS_B = (0x12)
 
-	def __init__(self, bus = 1, addr = BQ34Z100_I2C_ADDRESS):
+	def __init__(self, bus, addr = BQ34Z100_I2C_ADDRESS):
 		self.i2cbus = smbus.SMBus(bus)
 		self.i2c_addr = addr
 

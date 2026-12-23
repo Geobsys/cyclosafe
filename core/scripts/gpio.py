@@ -16,7 +16,9 @@
 
 import os, signal, subprocess, time
 
-OLED_I2C_PORT = 1
+# Battery gauge and screen, on GPIO0 and GPIO1. See dtoverlay=i2c6 in setup/config.txt
+GAUGE_I2C_BUS = 6
+OLED_I2C_BUS = 6
 OLED_I2C_ADDRESS = 0x3C
 OLED_WIDTH = 128
 OLED_HEIGHT = 32
@@ -68,7 +70,7 @@ class GPIOController():
 	def init_oled(self):
 		from luma.core.interface.serial import i2c
 		from luma.oled.device import ssd1306
-		self.oled = ssd1306(i2c(port=OLED_I2C_PORT, address=OLED_I2C_ADDRESS), width=OLED_WIDTH, height=OLED_HEIGHT)
+		self.oled = ssd1306(i2c(port=OLED_I2C_BUS, address=OLED_I2C_ADDRESS), width=OLED_WIDTH, height=OLED_HEIGHT)
 
 	def draw(self, lines):
 		if not self.oled:
@@ -107,7 +109,7 @@ class GPIOController():
 		try:
 			if not self.gauge:
 				from bq34z100 import BQ34Z100
-				self.gauge = BQ34Z100(1)
+				self.gauge = BQ34Z100(GAUGE_I2C_BUS)
 			voltage = self.gauge.get_voltage_V()
 			state_of_charge = self.gauge.get_state_of_charge()
 		except Exception:

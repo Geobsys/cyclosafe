@@ -19,7 +19,8 @@ Script ayant plusieurs fonctions :
 
 ### Valeurs par défaut (paramètrables dans gpio.py)
 
-- **OLED_I2C_PORT=1** / **OLED_I2C_ADDRESS=0x3C** : bus et adresse I2C de l'écran
+- **GAUGE_I2C_BUS=6** : bus I2C de la jauge de batterie, activé dans [**config.txt**](../setup/README.md#configtxt)
+- **OLED_I2C_BUS=6** / **OLED_I2C_ADDRESS=0x3C** : bus et adresse I2C de l'écran
 - **BATTERY_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
 - **NBR_CELLS=2** : nombre d'accus dans la batterie
 - **CHARGE_VOLTAGE=4.2** : tension de charge d'un accu, cette valeur * le nombre d'accus définit la tension maximale de la batterie (lorsqu'elle est à 100%)

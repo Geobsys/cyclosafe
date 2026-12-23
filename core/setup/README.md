@@ -127,7 +127,7 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est fait automatiquement avec le script **setup.sh**).
 
-> **dtparam=i2c_arm=on** : active le bus I2C utilisé par la jauge de batterie et l'écran OLED
+> **dtoverlay=i2c6,pins_0_1** : active le bus I2C 6 sur GPIO0 et GPIO1, utilisé par la jauge de batterie, le chargeur et l'écran OLED. Le bus 0, possible sur les mêmes broches, partage son contrôleur avec la caméra.
 
 > **dtoverlay=pps-gpio,gpiopin=18** : expose l'impulsion PPS du GPS (GPIO18) sur `/dev/pps0`, utilisée par chrony
 
