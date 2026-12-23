@@ -43,6 +43,7 @@
 
 - decryptor.py and the `.mcap.enc` format
 - sd_flash.sh, replaced by Raspberry Pi Imager
+- design/: 3D models of the case, PCB of the old board (Raspberry Pi 4B) and BOM
 - camera_webcam node, obsolete
 - ASerialSensor class, not used anymore
 - `start_time` parameter of the nodes, not used anymore

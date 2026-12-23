@@ -7,8 +7,7 @@
 This repository contains :
 - the firmware intended to run on a **Raspberry Pi** to operate all the sensors and **take measurements**
 - Various tools to **export**, **visualize**, and **analyze** the collected data
-- Files required for **3D printing the case**
-- File needed to manufacture the **dedicated PCB**.  
+
 It was developed as part of an experimental data acquisition system for an academic research study on cyclist safety.
 
 https://github.com/user-attachments/assets/d5b68dda-f3fe-4f50-86e3-c243446fb8e7
@@ -20,8 +19,6 @@ https://github.com/user-attachments/assets/d5b68dda-f3fe-4f50-86e3-c243446fb8e7
 > 	- CycloSafe environment setup script
 > 	- systemd services setup script
 > 	- source code for the different ROS nodes
-
-> [**design/**](design/README.md): Contains files related to the machining of the case and the dedicated PCB.
 
 > [**scripts/**](scripts/README.md): Contains scripts useful for retrieving and exporting data.
 
