@@ -113,6 +113,14 @@ class RosBagExporter:
 		self.csv_files.clear()
 		self.csv_writers.clear()
 		
+	@staticmethod
+	def get_message_time(msg, bag_timestamp_sec: float) -> float:
+		"""Measurement time set by the sensor node, or the bag reception time if there is none."""
+		stamp = msg.header.stamp
+		if stamp.sec == 0 and stamp.nanosec == 0:
+			return bag_timestamp_sec
+		return stamp.sec + stamp.nanosec * 1e-9
+
 	def timestamp_to_datetime(self, timestamp_sec: float) -> str:
 		"""Convert timestamp to datetime string."""
 		return datetime.fromtimestamp(timestamp_sec).strftime("%Y-%m-%d %H:%M:%S.%f")[:-3]
@@ -323,11 +331,11 @@ class RosBagExporter:
 					
 					# Export based on message type
 					if 'LaserScan' in msg_type:
-						self.export_laser_scan(msg, timestamp_sec, topic_name)
+						self.export_laser_scan(msg, self.get_message_time(msg, timestamp_sec), topic_name)
 					elif 'NavSatInfo' in msg_type:
-						self.export_nav_sat_info(msg, timestamp_sec, topic_name)
+						self.export_nav_sat_info(msg, self.get_message_time(msg, timestamp_sec), topic_name)
 					elif 'Image' in msg_type:
-						self.export_compressed_image(msg, msg_type, timestamp_sec)
+						self.export_compressed_image(msg, msg_type, self.get_message_time(msg, timestamp_sec))
 						
 				except Exception as e:
 					logger.error(f"Error processing message from {topic_name}: {e}")
