@@ -140,9 +140,6 @@ def extract_gps_data(bag_path, output_path = None, track_name=None):
 						if msg.status.status == GPSStatus.STATUS_NO_FIX or math.isnan(msg.latitude) or math.isnan(msg.longitude):
 							continue
 						
-						# Utiliser l'altitude si disponible, sinon 0
-						ele = getattr(msg, 'altitude', 0.0)
-						
 						# GPS time (0 = unknown): the clock of the raspberry is wrong if the record
 						# started before the time synchronisation
 						timestamp_seconds = msg.time
@@ -152,7 +149,7 @@ def extract_gps_data(bag_path, output_path = None, track_name=None):
 						timestamp_str = timestamp_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
 						
 						# Écrire le point dans le fichier GPX
-						gpx_file.write(create_gpx_point(msg.latitude, msg.longitude, ele, timestamp_str))
+						gpx_file.write(create_gpx_point(msg.latitude, msg.longitude, msg.altitude, timestamp_str))
 						points_count += 1
 						
 					except AttributeError as e:
