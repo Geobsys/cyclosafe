@@ -29,6 +29,11 @@ from cyclosafe_config import Sensor, SensorTypeEnum
 # Delay before restarting a sensor node that exited
 RESPAWN_DELAY = 10.0
 
+# Time given to the recorder to close the last bag after SIGINT, before SIGTERM then SIGKILL.
+# The total must stay below TimeoutStopSec in cyclosafed.service
+RECORDER_SIGTERM_TIMEOUT = '20'
+RECORDER_SIGKILL_TIMEOUT = '5'
+
 def str2bool(v):
     return v.lower() in ("yes", "true", "t", "1")
 
@@ -110,6 +115,8 @@ def launch_setup(context):
                     cmd=['ros2', 'bag', 'record', '-a', '-b', '50000000', '--storage-preset-profile', 'zstd_fast', '-o', os.path.join(path, "bag")] if encrypt
                         else ['ros2', 'bag', 'record', '-a', '-b', '50000000', '--compression-mode', 'file', '--compression-format', 'zstd', '-o', os.path.join(path, "bag")],
                     output='screen',
+                    sigterm_timeout=RECORDER_SIGTERM_TIMEOUT,
+                    sigkill_timeout=RECORDER_SIGKILL_TIMEOUT,
                     # Never keep running without recording: everything is restarted by systemd
                     on_exit=Shutdown(reason='the recorder exited')
                 )
