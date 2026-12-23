@@ -22,12 +22,13 @@ class ImagePublisherDesktop(AImagePublisher):
 		self.cam.set(cv2.CAP_PROP_BUFFERSIZE, 1)
 
 	def capture(self):
+		stamp = self.get_clock().now()
 		self.cam.grab()
 		ret, frame = self.cam.retrieve()
 		if not ret:
 			self.get_logger().error('Failed to capture image')
-		else:
-			self.img_queue.append((self.get_current_timestamp(), frame))
+			return (None, stamp)
+		return (frame, stamp)
 		
 	def destroy(self):
 		if hasattr(self, 'cam') and self.cam.isOpened():

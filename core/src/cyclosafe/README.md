@@ -274,10 +274,12 @@ Fournit une base commune à des noeuds caméras utilisant des librairies différ
 > - appelée à l'initialisation de la classe
 > - générer des exceptions en cas d'erreur
 
-> **capture(self) -> numpy.ndarray**
+> **capture(self) -> tuple[numpy.ndarray, rclpy.time.Time]**
 > - prend une photo et la retourne sous forme d'un numpy array qui peut-être donné en paramètre à *cv2.imencode()*
 > - pour les images en niveaux de gris, retourne un tableau 2D
 > - pour les images en couleur, retourne un tableau 3D au format BGR
+> - retourne également l'heure de capture de l'image, utilisée dans *header.stamp*. **camera_pi** la calcule à partir du *SensorTimestamp* fourni par la caméra
+> - retourne *None* à la place de l'image en cas d'échec
 
 ### Paramètres
 

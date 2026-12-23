@@ -101,7 +101,8 @@ class AImagePublisher(Node):
 		pass
 
 	@abstractmethod
-	def capture(self):
+	def capture(self) -> tuple[Any, Time]:
+		"""Return the image (None if the capture failed) and the time at which it was captured"""
 		pass
 
 	def	get_current_timestamp(self) -> int:
@@ -154,7 +155,7 @@ class AImagePublisher(Node):
 		_, compressed_img = cv2.imencode('.jpg', image_array, encode_param)
 		return (compressed_img)
 
-	def publish(self, timestamp, img_data):
+	def publish(self, stamp: Time, img_data):
 		if self.no_compression == False:
 			msg = CompressedImage()
 			msg.format = 'jpeg'
@@ -167,7 +168,7 @@ class AImagePublisher(Node):
 			msg.is_bigendian = False
 			msg.data = bytes(img_data.flatten().tobytes())
 		
-		msg.header.stamp = self.get_clock().now().to_msg()
+		msg.header.stamp = stamp.to_msg()
 		self.pub.publish(msg)
 		self.last_image_time = time.monotonic()
 
@@ -185,16 +186,19 @@ class AImagePublisher(Node):
 	def routine(self):
 		try:
 			self.update_parameters()
-			image_array = self.capture()
-			timestamp = self.get_current_timestamp()
+			image_array, stamp = self.capture()
+			if image_array is None:
+				return
+			# Capture time in ms from the beginning of the simulation
+			timestamp = int((stamp - self.start_time).nanoseconds / MS_TO_NS)
 			
 			if self.no_compression == False:
 				image_compressed = self.compress(image_array)
-				self.publish(timestamp, image_compressed)
+				self.publish(stamp, image_compressed)
 				queue_data = image_compressed
 			else:
 				# Pour les images non compressées, stockez l'array original
-				self.publish(timestamp, image_array)
+				self.publish(stamp, image_array)
 				queue_data = image_array
 				
 			if (self.queue_size > 0):
