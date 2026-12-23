@@ -1,5 +1,5 @@
 # Created on Tue Aug 05 2025
-# Updated on Tue Aug 05 2025
+# Updated on Wed Dec 23 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -120,6 +120,7 @@ class AImagePublisher(Node):
 			msg.data = bytes(img_data.flatten().tobytes())
 		
 		msg.header.stamp = stamp.to_msg()
+		msg.header.frame_id = 'camera'
 		self.pub.publish(msg)
 		self.last_image_time = time.monotonic()
 

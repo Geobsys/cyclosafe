@@ -124,6 +124,7 @@ class GPSPublisher(Node):
 		nan = float('NaN')
 		msg = GPSFix(status = self.sky, hdop = self.hdop, pdop = self.pdop)
 		msg.header.stamp = self.get_clock().now().to_msg()
+		msg.header.frame_id = 'gps'
 		msg.status.header = msg.header
 		if report.get('mode', 0) >= 2:
 			msg.status.status = GPSStatus.STATUS_FIX
