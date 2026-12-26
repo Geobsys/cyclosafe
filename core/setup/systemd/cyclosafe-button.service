@@ -1,5 +1,5 @@
 [Unit]
-Description=cyclosafe button
+Description=cyclosafe button: shutdown and Wi-Fi
 StartLimitIntervalSec=0
 
 [Service]

@@ -1,0 +1,12 @@
+[Unit]
+Description=cyclosafe Wi-Fi turned off at boot
+# Turned on by the button, see wifi.sh
+Before=NetworkManager.service
+
+[Service]
+Type=oneshot
+EnvironmentFile=@ENV_FILE@
+ExecStart=/bin/bash -c "exec bash $CYCLOSAFE_WORKSPACE/scripts/wifi.sh boot"
+
+[Install]
+WantedBy=multi-user.target

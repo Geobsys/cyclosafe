@@ -58,7 +58,7 @@ for name in CYCLOSAFE_WORKSPACE CYCLOSAFE_RECORD; do
   fi
 done
 
-for service in cyclosafed.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-button.service cyclosafe-display.service; do
+for service in cyclosafed.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-wifi-boot.service cyclosafe-button.service cyclosafe-display.service; do
   if ! install_service "$service"; then
     error "Failed to install $service"
     exit 1
@@ -112,7 +112,18 @@ if ! sudo apt-get install -y fake-hwclock; then
   warning_or_fail "Failed to install fake-hwclock, records made without a GPS fix may be wrongly dated and out of order"
 fi
 
-services=(gpsd.service chrony.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-button.service cyclosafe-display.service)
+info "Configuring the Wi-Fi access point"
+
+# dnsmasq-base: gives their address to the devices connected to the access point
+if ! sudo apt-get install -y network-manager dnsmasq-base iw; then
+  warning_or_fail "Failed to install the dependencies of the Wi-Fi access point"
+fi
+# The Wi-Fi stays blocked until the country is set
+if ! grep -q "cfg80211.ieee80211_regdom=" /boot/firmware/cmdline.txt; then
+  sudo raspi-config nonint do_wifi_country "${WIFI_COUNTRY:-FR}" || warning_or_fail "Failed to set the Wi-Fi country"
+fi
+
+services=(gpsd.service chrony.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-wifi-boot.service cyclosafe-button.service cyclosafe-display.service)
 
 if [ "$IMAGE_BUILD" = "1" ]; then
   # Without host keys, sshd does not start
@@ -158,6 +169,10 @@ if [ "$START_SERVICES" = "1" ]; then
   info "If some of the services were already running, reboot to apply all the changes made to them"
 else
   info "The services will start at the next boot"
+fi
+
+if [ "$WIFI_AT_BOOT" != "1" ]; then
+  warning "The Wi-Fi will be off after the next boot. Press the button 3 times to turn the access point on, or set WIFI_AT_BOOT=1 in .env"
 fi
 
 if [ "$IMAGE_BUILD" != "1" ]; then

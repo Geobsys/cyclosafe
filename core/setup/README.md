@@ -214,3 +214,7 @@ Les valeurs doivent être écrites en entier : systemd ne remplace pas les varia
 > **PUBLIC_KEY_PATH** : chemin vers le fichier des clés publiques utilisées pour chiffrer les bags ([**recipients.txt**](recipients.txt)).
 
 > **CYCLOSAFE_CONFIG** : chemin absolu vers un fichier de configuration des capteurs, utilisé par **cyclosafed.service** à la place de [**config.py**](../src/cyclosafe/launch/config.py). Vide par défaut. Si le fichier n'existe pas, une erreur est ajoutée au log et **rien n'est enregistré**.
+
+> **WIFI_AT_BOOT** : `0` (par défaut) coupe le Wi-Fi à chaque démarrage, il s'allume alors avec le bouton (voir [**wifi.sh**](../scripts/README.md#wifish)). `1` le laisse allumé.
+
+> **WIFI_COUNTRY** : pays d'utilisation du Wi-Fi (`FR` par défaut), pris en compte par `setup_services.sh` s'il n'est pas déjà réglé.

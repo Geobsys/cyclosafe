@@ -86,9 +86,13 @@ Lance [**display.py**](../../scripts/README.md#displaypy), qui gère l'écran OL
 
 ## cyclosafe-button.service
 
-Lance [**button.py**](../../scripts/README.md#buttonpy) : arrêt avec un appui de 1s. Il est séparé de **cyclosafe-battery.service** : une panne de l'écran ou de la jauge ne bloque pas le bouton.
+Lance [**button.py**](../../scripts/README.md#buttonpy) : arrêt avec un appui de 1s, Wi-Fi avec 3 appuis courts. Il est séparé de **cyclosafe-battery.service** : une panne de l'écran ou de la jauge ne bloque pas le bouton.
 
 Si ce service ne fonctionne plus, un appui de 5s éteint quand même proprement le raspberry, avec **systemd-logind**. Cette durée n'est pas réglable. Configuration dans ***/etc/systemd/logind.conf.d/90-cyclosafe.conf*** (copie de [**cyclosafe-logind.conf**](cyclosafe-logind.conf)).
+
+## cyclosafe-wifi-boot.service
+
+Coupe le Wi-Fi à chaque démarrage, avant NetworkManager, sauf si `WIFI_AT_BOOT=1`. Il s'allume ensuite avec le bouton, voir [**wifi.sh**](../../scripts/README.md#wifish).
 
 ## cyclosafe-firstboot.service
 

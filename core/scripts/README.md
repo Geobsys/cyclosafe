@@ -12,6 +12,7 @@ Seul script à écrire sur l'écran OLED 128x32 (SSD1306, I2C `0x3C`, via la lib
 - `SD` : taux d'occupation de la carte SD et espace libre, ou `FULL` si l'espace libre est inférieur à `LOW_STORAGE_TRESHOLD` (mesuré toutes les 30s, ne provoque pas l'arrêt du raspberry)
 - `REC` : `ON` si un processus `ros2 bag record` est en cours, `OFF` sinon
 - un point clignotant en haut à droite indique que le script tourne
+- quand le Wi-Fi est allumé, son état s'affiche en alternance avec le reste (voir [**wifi.sh**](#wifish))
 - lors d'un arrêt (bouton, batterie vide ou commande), un message est affiché jusqu'à la coupure de l'alimentation
 
 Pour afficher une information, un autre script l'écrit dans un fichier de ***/run***, lu chaque seconde :
@@ -19,6 +20,7 @@ Pour afficher une information, un autre script l'écrit dans un fichier de ***/r
 | Fichier | Écrit par |
 |---|---|
 | ***/run/cyclosafe-battery*** | **battery.py** |
+| ***/run/cyclosafe-wifi*** | **wifi.sh** |
 
 Le bus et l'adresse de l'écran sont définis par **OLED_I2C_BUS=6** et **OLED_I2C_ADDRESS=0x3C**.
 
@@ -130,9 +132,31 @@ Gère le bouton. Lancé au démarrage par [**cyclosafe-button.service**](../setu
 | Appui | Effet |
 |---|---|
 | 1s | éteint proprement le raspberry |
+| 3 appuis courts en moins de 3s | allume ou coupe le Wi-Fi, voir [**wifi.sh**](#wifish) |
 | 5s | arrêt de secours par **systemd-logind**, si ce script ne fonctionne pas |
 
 Le noyau transmet les appuis comme ceux d'une touche de clavier, voir `gpio-shutdown` dans [**config.txt**](../setup/README.md#configtxt).
+
+## wifi.sh
+
+Le Wi-Fi est coupé à chaque démarrage. **3 appuis courts sur le bouton en moins de 3s** créent un point d'accès. Ne pas maintenir le bouton : un appui de 1s éteint le raspberry.
+
+1. L'écran affiche le nom du réseau (celui du raspberry), son mot de passe et l'adresse `10.42.0.1`.
+2. Connecter le PC à ce réseau, puis `ssh cyclosafe@10.42.0.1`. Le PC n'a pas accès à internet par ce réseau.
+3. Le Wi-Fi se coupe avec 3 nouveaux appuis, après 15 min sans appareil connecté, ou au redémarrage.
+
+Pour connecter le raspberry à un réseau existant (accès à internet), depuis le point d'accès :
+
+~~~
+sudo ./wifi.sh sta "NOM_DU_RESEAU"   # demande le mot de passe
+sudo ./wifi.sh sta                   # réseau configuré dans l'image, s'il y en a un
+~~~
+
+La connexion au point d'accès est coupée, et la nouvelle adresse s'affiche sur l'écran. En cas d'échec, le point d'accès revient après environ 1 min. Le réseau et son mot de passe sont oubliés au redémarrage.
+
+Autres commandes : `ap`, `off` et `status`.
+
+> Les 3 appuis ne sont pas une protection : ce sont les mots de passe du Wi-Fi et de SSH qui protègent l'accès. Celui du point d'accès est aléatoire, différent sur chaque raspberry et enregistré dans ***$CYCLOSAFE_RECORD/.system/wifi_ap_password***.
 
 ## readonly.sh
 

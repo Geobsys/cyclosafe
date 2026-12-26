@@ -14,10 +14,12 @@
   - setup_services.sh: the system logs are kept after a reboot (30MB at most)
   - setup_services.sh: installs `fake-hwclock`, to keep the records in order when there is no GPS fix
 - display.py: the screen has its own cyclosafe-display.service, separated from the battery monitoring
+- wifi.sh: 3 short presses on the button turn on a Wi-Fi access point, with its password on the screen. It can then join another network
 - gauge_setup.py: configures and calibrates the battery gauge, once per board
 
 ### Modified
 
+- **the Wi-Fi is off at each boot**, unless `WIFI_AT_BOOT=1` in .env
 - ROS is installed with the `ros-base` variant instead of `desktop`
 - core/setup/.env is not tracked by git anymore: it is created from .env.template by install.sh and setup_services.sh, which also add the missing variables to an existing one
 - install.sh runs in a single pass, the reboot is only needed at the end

@@ -25,6 +25,9 @@ OLED_WIDTH = 128
 OLED_HEIGHT = 32
 OLED_LINE_HEIGHT = 11
 
+# Written by wifi.sh
+WIFI_STATE_FILE = "/run/cyclosafe-wifi"
+
 # In seconds. An older state means that battery.py does not work anymore
 BATTERY_STATE_MAX_AGE = 30
 
@@ -42,6 +45,7 @@ class Display():
 		self.storage_free_gb = None
 		self.storage_low = False
 		self.recording = False
+		self.wifi_lines = None
 		self.heartbeat = False
 
 		self.oled = None
@@ -85,6 +89,10 @@ class Display():
 
 		recording = "REC  ON" if self.recording else "REC  OFF"
 
+		# Alternate with the state of the device
+		if self.wifi_lines and time.monotonic() % 12 < 8:
+			self.draw(self.wifi_lines)
+			return
 		self.draw([battery, storage, recording])
 
 	def check_battery(self):
@@ -117,6 +125,25 @@ class Display():
 				break
 		self.recording = recording
 
+	def check_wifi(self):
+		"""Read the state written by wifi.sh."""
+		self.wifi_lines = None
+		try:
+			with open(WIFI_STATE_FILE) as file:
+				mode, ssid, password, address = (file.read().split("\n") + [""] * 4)[:4]
+		except FileNotFoundError:
+			return
+		if mode == "ap":
+			self.wifi_lines = [ssid, f"PASS {password}", address]
+		elif mode == "sta":
+			self.wifi_lines = ["WIFI connected", ssid, address]
+		elif mode == "connecting":
+			self.wifi_lines = ["WIFI connecting...", ssid]
+		elif mode == "error":
+			self.wifi_lines = ["WIFI error"]
+		else:
+			self.wifi_lines = ["WIFI starting..."]
+
 	def terminate(self, signum, frame):
 		self.terminated = True
 
@@ -148,6 +175,7 @@ class Display():
 				self.run_step(self.check_recording)
 			self.run_step(self.check_shutdown)
 			self.run_step(self.check_battery)
+			self.run_step(self.check_wifi)
 			self.heartbeat = not self.heartbeat
 			self.run_step(self.refresh_display)
 			time.sleep(1)
