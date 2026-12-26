@@ -8,7 +8,7 @@ Les services systemd les cherchent dans **$CYCLOSAFE_WORKSPACE/scripts**.
 
 Seul script à écrire sur l'écran OLED 128x32 (SSD1306, I2C `0x3C`, via la librairie **luma.oled**). Lancé au démarrage par [**cyclosafe-display.service**](../setup/systemd/README.md#cyclosafe-displayservice).
 
-- `BAT` : pourcentage de batterie donné par la jauge, suivi de `LOW` s'il est inférieur à `LOW_BATTERY_PERCENT`, ou `--` si **gpio.py** ne donne plus de mesure
+- `BAT` : pourcentage de batterie donné par la jauge, suivi de `LOW` s'il est inférieur à `LOW_BATTERY_PERCENT`, ou `--` si **battery.py** ne donne plus de mesure
 - `SD` : taux d'occupation de la carte SD et espace libre, ou `FULL` si l'espace libre est inférieur à `LOW_STORAGE_TRESHOLD` (mesuré toutes les 30s, ne provoque pas l'arrêt du raspberry)
 - `REC` : `ON` si un processus `ros2 bag record` est en cours, `OFF` sinon
 - un point clignotant en haut à droite indique que le script tourne
@@ -18,32 +18,32 @@ Pour afficher une information, un autre script l'écrit dans un fichier de ***/r
 
 | Fichier | Écrit par |
 |---|---|
-| ***/run/cyclosafe-battery*** | **gpio.py** |
+| ***/run/cyclosafe-battery*** | **battery.py** |
 
 Le bus et l'adresse de l'écran sont définis par **OLED_I2C_BUS=6** et **OLED_I2C_ADDRESS=0x3C**.
 
-## gpio.py
+## battery.py
 
 Surveille la batterie : mesure la tension et l'état de charge toutes les 10s, et les transmet à [**display.py**](#displaypy). Retourne 254 (-2) si la tension est inférieure à la tension minimale.
 
-### Valeurs par défaut (paramètrables dans gpio.py)
+### Valeurs par défaut (paramètrables dans battery.py)
 
 - **GAUGE_I2C_BUS=6** : bus I2C de la jauge de batterie, activé dans [**config.txt**](../setup/README.md#configtxt)
-- **BATTERY_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
+- **BATTERY_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script battery.sh en conséquence)**
 - **NBR_CELLS=2** : nombre d'accus dans la batterie
 - **CHARGE_VOLTAGE=4.2** : tension de charge d'un accu, cette valeur * le nombre d'accus définit la tension maximale de la batterie (lorsqu'elle est à 100%)
 - **MIN_VOLTAGE=3** : tension minimale d'un accu.
 
 **Ex:** Avec nbr_cells=2 et min_voltage=3, la tension de seuil à partir de laquelle le raspberry est éteint est de 2*3=6V
 
-## gpio.sh
+## battery.sh
 
-Script lancé au démarrage par [**gpiod.service**](../setup/systemd/README#gpiodservice).
+Script lancé au démarrage par [**cyclosafe-battery.service**](../setup/systemd/README#cyclosafe-batteryservice).
 
 Service ayant plusieurs fonctions :
 
 - log des heures de démarrage du raspberry et des extinctions causées par la batterie dans ***$CYCLOSAFE_LOGS/cyclosafe.log***
-- lance le script python (**gpio.py**) et le relance indéfiniment s'il s'arrête de façon inattendue, sans interrompre l'enregistrement
+- lance le script python (**battery.py**) et le relance indéfiniment s'il s'arrête de façon inattendue, sans interrompre l'enregistrement
 - teste la valeur de retour du script et déclenche l'arrêt du raspbbery ssi le code d'erreur correspond à un voltage trop faible sur la batterie.
 - éteint le raspberry avec ***shutdown -h now***. systemd arrête alors proprement **cyclosafed.service** (30s au maximum, voir `TimeoutStopSec`), puis attend le chiffrement du dernier bag. Le raspberry passe ensuite en mode halt (extinction du bus d'alimentation, du bus USB, et consommation minimale de 23mA environ).
 
@@ -53,7 +53,7 @@ Service ayant plusieurs fonctions :
 
 ## bq34z100.py
 
-Implémente un driver python minimal de la jauge de batterie **TI BQ34Z100-G1** (I2C, adresse `0x55`) permettant de lire la tension du pack, le courant instantané/moyen, l'état de charge (SOC), la capacité restante et la température. Utilisé par **gpio.py** :
+Implémente un driver python minimal de la jauge de batterie **TI BQ34Z100-G1** (I2C, adresse `0x55`) permettant de lire la tension du pack, le courant instantané/moyen, l'état de charge (SOC), la capacité restante et la température. Utilisé par **battery.py** :
 - la tension du pack sert à déclencher l'arrêt du raspberry (seuil `NBR_CELLS * MIN_VOLTAGE`)
 - l'état de charge calculé par la jauge est comparé à `LOW_BATTERY_PERCENT` pour signaler une batterie faible
 
@@ -73,13 +73,13 @@ Valeurs prévues pour 2 accus 21700 **Keeppower P2153C** (5300 mAh) en série. P
 
 ```bash
 cd ~/cyclosafe/core/scripts
-sudo systemctl stop gpiod.service            # sinon une tension fausse peut éteindre le raspberry
+sudo systemctl stop cyclosafe-battery.service            # sinon une tension fausse peut éteindre le raspberry
 python3 ./gauge_setup.py configure
 python3 ./gauge_setup.py calibrate-voltage 7.85   # tension du pack au multimètre, en V
-sudo systemctl start gpiod.service
+sudo systemctl start cyclosafe-battery.service
 ```
 
-> Tant que **gpiod.service** est arrêté, le raspberry ne s'éteint pas quand la batterie est vide.
+> Tant que **cyclosafe-battery.service** est arrêté, le raspberry ne s'éteint pas quand la batterie est vide.
 
 `calibrate-current <mA>` corrige le courant à partir d'un ampèremètre en série avec la batterie (valeur négative en décharge). Facultatif : le shunt de 10 mΩ de la carte correspond au réglage d'usine.
 

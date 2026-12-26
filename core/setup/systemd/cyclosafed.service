@@ -1,7 +1,7 @@
 [Unit]
 Description=cyclosafe daemon
-After=gpiod.service gpsd.service chrony.service
-Wants=gpiod.service gpsd.service chrony.service
+After=cyclosafe-battery.service gpsd.service chrony.service
+Wants=cyclosafe-battery.service gpsd.service chrony.service
 # Do not start if the partition of the records is declared in fstab but can't be mounted
 RequiresMountsFor=@CYCLOSAFE_RECORD@
 StartLimitIntervalSec=0

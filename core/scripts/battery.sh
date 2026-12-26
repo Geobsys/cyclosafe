@@ -1,6 +1,6 @@
 #!/bin/bash
 # Created on Tue Aug 05 2025
-# Updated on Wed Dec 23 2026
+# Updated on Sat Dec 26 2026
 #
 #  This file is part of Cyclosafe
 # Copyright (c) 2025 Nicolas Pirard @Anvently
@@ -15,7 +15,7 @@
 LOG_DIR="$CYCLOSAFE_LOGS"
 LOG_FILE="$CYCLOSAFE_LOGS/cyclosafe.log"
 SCRIPT_DIR="$CYCLOSAFE_WORKSPACE/scripts"
-PYTHON_SCRIPT="gpio.py"
+PYTHON_SCRIPT="battery.py"
 
 echo $LOG_DIR $CYCLOSAFE_LOGS
 

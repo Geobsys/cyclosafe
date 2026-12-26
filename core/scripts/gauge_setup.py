@@ -17,7 +17,7 @@
 
 import argparse, json, os, subprocess, sys, time
 from bq34z100 import BQ34Z100
-from gpio import GAUGE_I2C_BUS, NBR_CELLS, MIN_VOLTAGE, CHARGE_VOLTAGE
+from battery import GAUGE_I2C_BUS, NBR_CELLS, MIN_VOLTAGE, CHARGE_VOLTAGE
 
 DEVICE_TYPE = 0x0100
 
@@ -86,10 +86,10 @@ def write_int(gauge, field, value):
 	subclass, offset, size = field
 	gauge.write_flash(subclass, offset, value.to_bytes(size, "big"))
 
-def check_gpiod_stopped():
-	# gpio.py shuts the raspberry pi down when the voltage is wrong
-	if subprocess.run(["systemctl", "is-active", "--quiet", "gpiod.service"]).returncode == 0:
-		sys.exit("gpiod.service must be stopped first: sudo systemctl stop gpiod.service")
+def check_battery_service_stopped():
+	# battery.py shuts the raspberry pi down when the voltage is wrong
+	if subprocess.run(["systemctl", "is-active", "--quiet", "cyclosafe-battery.service"]).returncode == 0:
+		sys.exit("cyclosafe-battery.service must be stopped first: sudo systemctl stop cyclosafe-battery.service")
 
 def average(read, count = 10) -> float:
 	values = []
@@ -134,7 +134,7 @@ def cmd_backup(gauge, args):
 	save_backup(gauge, args.file)
 
 def cmd_restore(gauge, args):
-	check_gpiod_stopped()
+	check_battery_service_stopped()
 	with open(args.file) as file:
 		blocks = {key: bytes.fromhex(data) for key, data in json.load(file).items()}
 	if any(len(data) != 32 for data in blocks.values()):
@@ -147,7 +147,7 @@ def cmd_restore(gauge, args):
 	print("Settings restored")
 
 def cmd_configure(gauge, args):
-	check_gpiod_stopped()
+	check_battery_service_stopped()
 	if not 500 <= args.capacity <= 9000:
 		sys.exit("Unexpected capacity: give the one of a cell, in mAh")
 	save_backup(gauge)
@@ -179,7 +179,7 @@ def cmd_configure(gauge, args):
 	cmd_status(gauge, args)
 
 def cmd_calibrate_voltage(gauge, args):
-	check_gpiod_stopped()
+	check_battery_service_stopped()
 	if not NBR_CELLS * 2.5 <= args.measured <= NBR_CELLS * CHARGE_VOLTAGE + 0.1:
 		sys.exit("Unexpected voltage: give the one of the whole pack, in volts")
 	if not read_int(gauge, PACK_CONFIGURATION) & VOLTSEL:
@@ -195,7 +195,7 @@ def cmd_calibrate_voltage(gauge, args):
 	print(f"Voltage after calibration: {average(gauge.get_voltage_V):.3f} V")
 
 def cmd_calibrate_current(gauge, args):
-	check_gpiod_stopped()
+	check_battery_service_stopped()
 	current = average(gauge.get_current_mA)
 	print(f"Gauge: {current:.0f} mA, ammeter: {args.measured:.0f} mA")
 	if abs(args.measured) < 300:

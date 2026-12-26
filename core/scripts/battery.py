@@ -12,7 +12,7 @@
 # license as circulated by CEA, CNRS and INRIA at:
 # https://cecill.info/licences/Licence_CeCILL-B_V1-en.html
 
-# Battery monitoring: stops with BATTERY_SHUTDOWN when the battery is empty, then gpio.sh shuts down.
+# Battery monitoring: stops with BATTERY_SHUTDOWN when the battery is empty, then battery.sh shuts down.
 # The gauge is optional: a failure is only printed. The screen is handled by display.py.
 
 import json, os, sys, time

@@ -16,7 +16,7 @@
 # A failure of any part is only printed.
 
 import json, os, signal, subprocess, time
-from gpio import BATTERY_STATE_FILE, env_number
+from battery import BATTERY_STATE_FILE, env_number
 
 # On GPIO0 and GPIO1. See dtoverlay=i2c6 in setup/config.txt
 OLED_I2C_BUS = 6
@@ -25,7 +25,7 @@ OLED_WIDTH = 128
 OLED_HEIGHT = 32
 OLED_LINE_HEIGHT = 11
 
-# In seconds. An older state means that gpio.py does not work anymore
+# In seconds. An older state means that battery.py does not work anymore
 BATTERY_STATE_MAX_AGE = 30
 
 LOW_STORAGE_TRESHOLD = env_number("LOW_STORAGE_TRESHOLD", 512)
@@ -88,7 +88,7 @@ class Display():
 		self.draw([battery, storage, recording])
 
 	def check_battery(self):
-		"""Read the state written by gpio.py."""
+		"""Read the state written by battery.py."""
 		self.battery_percent = None
 		with open(BATTERY_STATE_FILE) as file:
 			state = json.load(file)

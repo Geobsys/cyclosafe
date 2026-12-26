@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 # Created on Mon Oct 26 2026
-# Updated on Mon Oct 26 2026
+# Updated on Sat Dec 26 2026
 #
 # This file is part of Cyclosafe
 # Copyright (c) 2026 GEOBSYS
@@ -16,7 +16,7 @@
 
 import time
 from bq34z100 import BQ34Z100
-from gpio import GAUGE_I2C_BUS
+from battery import GAUGE_I2C_BUS
 
 def main():
 	gauge = BQ34Z100(GAUGE_I2C_BUS)

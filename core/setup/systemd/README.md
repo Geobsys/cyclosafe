@@ -22,7 +22,7 @@ S'il est activé (**sudo systemctl enable cyclosafed.service**), les mesures son
 
 Il lance le script [`launch_wrapper.sh`](../../scripts/launch_wrapper.sh). Il s'agit d'un wrapper pour sourcer l'environnement ROS et executer la commande `ros2 launch cyclosafe cyclosafe.launch.py record:=true`.
 
-> **Note** : ce service lance aussi [**gpiod.service**](#gpiodservice), mais continue de fonctionner si celui-ci s'arrête. Il démarre après [**gpsd.service et chrony.service**](#synchronisation-de-lheure-gpsd--chrony) et attend jusqu'à ~2 min (`chronyc waitsync`) que l'heure soit synchronisée par le GPS avant de lancer les mesures. Sans fix GPS dans ce délai, les mesures démarrent quand même.
+> **Note** : ce service lance aussi [**cyclosafe-battery.service**](#cyclosafe-batteryservice), mais continue de fonctionner si celui-ci s'arrête. Il démarre après [**gpsd.service et chrony.service**](#synchronisation-de-lheure-gpsd--chrony) et attend jusqu'à ~2 min (`chronyc waitsync`) que l'heure soit synchronisée par le GPS avant de lancer les mesures. Sans fix GPS dans ce délai, les mesures démarrent quand même.
 
 > Si l'enregistrement (`ros2 bag record`) s'arrête, le service est relancé, sans limite du nombre d'essais. Un capteur en panne est relancé seul, sans interrompre les autres.
 
@@ -43,9 +43,9 @@ Lors d'une fermeture brutale causée par un timeout de la procédure d'arrêt (d
 
 **CYCLOSAFE_RECORD** : définit le répertoire où les enregistrements sont sauvegardés. S'il se trouve sur une partition déclarée dans ***/etc/fstab***, **cyclosafed.service** et **cyclosafe-encryptor.service** ne démarrent pas tant qu'elle n'est pas montée (`RequiresMountsFor`). Le chemin est écrit dans les services à leur installation : relancer `setup_services.sh` s'il change.
 
-## gpiod.service
+## cyclosafe-battery.service
 
-Service démarrant le script [**gpio.sh**](../../scripts/README#gpiosh).
+Service démarrant le script [**battery.sh**](../../scripts/README#batterysh).
 
 Il est crucial que ce service démarre correctement car le script est responsable :
 
@@ -82,7 +82,7 @@ Une clé ajoutée ne permet de lire que les enregistrements chiffrés après son
 
 ## cyclosafe-display.service
 
-Lance [**display.py**](../../scripts/README.md#displaypy), qui gère l'écran OLED. Il est séparé de **gpiod.service** : une panne de l'écran n'empêche pas l'arrêt quand la batterie est vide.
+Lance [**display.py**](../../scripts/README.md#displaypy), qui gère l'écran OLED. Il est séparé de **cyclosafe-battery.service** : une panne de l'écran n'empêche pas l'arrêt quand la batterie est vide.
 
 ## cyclosafe-firstboot.service
 

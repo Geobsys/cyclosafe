@@ -1,7 +1,7 @@
 [Unit]
 Description=cyclosafe creation of the partition of the records
 # Only installed in an SD card image. Does nothing once the partition is in /etc/fstab.
-Before=gpiod.service cyclosafe-display.service cyclosafed.service cyclosafe-encryptor.service
+Before=cyclosafe-battery.service cyclosafe-display.service cyclosafed.service cyclosafe-encryptor.service
 
 [Service]
 Type=oneshot

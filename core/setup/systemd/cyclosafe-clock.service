@@ -4,7 +4,7 @@ Description=cyclosafe clock of the last shutdown
 # system is read-only: it is not mounted yet when fake-hwclock-load.service runs.
 RequiresMountsFor=@CYCLOSAFE_RECORD@
 After=cyclosafe-data-partition.service
-Before=gpsd.service chrony.service gpiod.service cyclosafed.service cyclosafe-encryptor.service
+Before=gpsd.service chrony.service cyclosafe-battery.service cyclosafed.service cyclosafe-encryptor.service
 
 [Service]
 Type=oneshot

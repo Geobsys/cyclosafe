@@ -58,12 +58,19 @@ for name in CYCLOSAFE_WORKSPACE CYCLOSAFE_RECORD; do
   fi
 done
 
-for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service cyclosafe-display.service; do
+for service in cyclosafed.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-display.service; do
   if ! install_service "$service"; then
     error "Failed to install $service"
     exit 1
   fi
 done
+
+# Former name of cyclosafe-battery.service: they must not both run
+if [ -f /etc/systemd/system/gpiod.service ]; then
+  info "Removing gpiod.service, replaced by cyclosafe-battery.service"
+  [ "$START_SERVICES" = "1" ] && sudo systemctl stop gpiod.service
+  sudo systemctl disable gpiod.service && sudo rm /etc/systemd/system/gpiod.service || exit 1
+fi
 
 if ! command -v age > /dev/null; then
   warning_or_fail "age is not installed, the records will not be encrypted. Use: sudo apt install age"
@@ -93,7 +100,7 @@ if ! sudo apt-get install -y fake-hwclock; then
   warning_or_fail "Failed to install fake-hwclock, records made without a GPS fix may be wrongly dated and out of order"
 fi
 
-services=(gpsd.service chrony.service gpiod.service cyclosafe-encryptor.service cyclosafe-display.service)
+services=(gpsd.service chrony.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-display.service)
 
 if [ "$IMAGE_BUILD" = "1" ]; then
   # Without host keys, sshd does not start
@@ -134,9 +141,9 @@ if [ "$START_SERVICES" = "1" ]; then
   # Move the logs of this boot from the memory to the SD card
   sudo journalctl --flush
   sudo systemctl restart gpsd.service chrony.service cyclosafe-encryptor.service
-  sudo systemctl start gpiod.service cyclosafe-display.service
+  sudo systemctl start cyclosafe-battery.service cyclosafe-display.service
   info "Services started"
-  info "If gpiod or cyclosafed were already running, reboot to apply all the changes made to them"
+  info "If some of the services were already running, reboot to apply all the changes made to them"
 else
   info "The services will start at the next boot"
 fi

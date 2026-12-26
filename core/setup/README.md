@@ -88,7 +88,7 @@ Basé sur ce repo : https://github.com/Ar-Ray-code/rpi-bullseye-ros2
 
 ### systemd/setup_services.sh
 
-Installe les services cyclosafed, gpiod et cyclosafe-encryptor à partir des fichiers du dossier **systemd**, en remplaçant ceux déjà installés, puis les active (sauf cyclosafed, à activer manuellement). Configure également gpsd et chrony pour la synchronisation de l'heure par GPS (voir [**la page dédiée aux services**](systemd/README.md#synchronisation-de-lheure-gpsd--chrony)).
+Installe les services cyclosafe à partir des fichiers du dossier **systemd**, en remplaçant ceux déjà installés, puis les active (sauf cyclosafed, à activer manuellement). Configure également gpsd et chrony pour la synchronisation de l'heure par GPS (voir [**la page dédiée aux services**](systemd/README.md#synchronisation-de-lheure-gpsd--chrony)).
 
 Voir [**la page dédiée aux services**](systemd/README) pour plus d'info.
 
@@ -134,7 +134,7 @@ S'ajoute au fichier de configuration ***/boot/firmware/cmdline.txt*** (ce qui es
 
 > ***Note*** : si jamais le raspberry s'éteint tout seul à chaque démarrage et devient inaccessible, ouvrir la carte SD sur un ordinateur :
 > - bouton d'extinction : supprimer la ligne `dtoverlay=gpio-shutdown,...` de ***config.txt***
-> - batterie détectée comme vide : ajouter `systemd.mask=gpiod.service` à la fin de la ligne de ***cmdline.txt***
+> - batterie détectée comme vide : ajouter `systemd.mask=cyclosafe-battery.service` à la fin de la ligne de ***cmdline.txt***
 
 ## config.txt
 
@@ -203,7 +203,7 @@ Les valeurs doivent être écrites en entier : systemd ne remplace pas les varia
 
 > **CYCLOSAFE_RECORD** : répertoire où sauvegarder les enregistrement de données. Après l'avoir modifié, relancer **setup_services.sh**.
 
-> **CYCLOSAFE_LOGS** : répertoire où sauvegarder les logs des différents scripts ([**gpio.sh**](../scripts/README#gpiosh) et [**launch_wrapper.sh**](../scripts/README#launch_wrappersh))
+> **CYCLOSAFE_LOGS** : répertoire où sauvegarder les logs des différents scripts ([**battery.sh**](../scripts/README#batterysh) et [**launch_wrapper.sh**](../scripts/README#launch_wrappersh))
 
 > **LOW_BATTERY_PERCENT** : pourcentage de batterie (valuer flottante de 0 à 1) en dessous duquel `LOW` est affiché à côté de la batterie sur l'écran
 

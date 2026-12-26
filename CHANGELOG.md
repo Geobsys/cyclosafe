@@ -13,7 +13,7 @@
   - readonly.sh: with an image, the system partition is read-only from the second boot. The records, the logs and the clock are kept on the partition of the records
   - setup_services.sh: the system logs are kept after a reboot (30MB at most)
   - setup_services.sh: installs `fake-hwclock`, to keep the records in order when there is no GPS fix
-- display.py: the screen has its own cyclosafe-display.service, separated from the battery monitoring (gpio.py)
+- display.py: the screen has its own cyclosafe-display.service, separated from the battery monitoring
 - gauge_setup.py: configures and calibrates the battery gauge, once per board
 
 ### Modified
@@ -30,6 +30,7 @@
 - encrypted records are compressed inside of the mcap files
 - bag_converter.py: the JPEG images are exported as recorded, without being encoded again
 - gpx_exporter.py: uses the GPS time instead of the clock of the raspberry, when available
+- gpio.py, gpio.sh and gpiod.service, which only monitor the battery now, are renamed to battery.py, battery.sh and cyclosafe-battery.service. setup_services.sh removes the old service
 - the battery gauge and the screen use the I2C bus 6 (GPIO0 and GPIO1), as wired on the CM4 board, instead of 1
 - the camera (IMX477) is declared in config.txt, as it is not detected automatically on the CM4 board. On a device already installed, add the lines by hand
 - the shutdown button is handled by the kernel (`gpio-shutdown` overlay) instead of gpio.py, and must be held for 1s. On a device already installed, run install.sh and setup_services.sh again then reboot
