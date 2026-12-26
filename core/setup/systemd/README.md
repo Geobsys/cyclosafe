@@ -49,9 +49,7 @@ Service démarrant le script [**gpio.sh**](../../scripts/README#gpiosh).
 
 Il est crucial que ce service démarre correctement car le script est responsable :
 
-- de l'affichage sur l'écran OLED
 - du monitoring de la tension de la batterie
-- du monitoring de l'espace restant sur la carte SD
 - de l'extinction du raspberry lorsque la batterie est vide, pendant laquelle systemd arrête proprement cyclosafed.service
 
 ## cyclosafe-encryptor.service
@@ -81,6 +79,10 @@ rm private_key.txt
 ~~~
 
 Une clé ajoutée ne permet de lire que les enregistrements chiffrés après son ajout. **Si toutes les clés privées sont perdues, les enregistrements le sont aussi.**
+
+## cyclosafe-display.service
+
+Lance [**display.py**](../../scripts/README.md#displaypy), qui gère l'écran OLED. Il est séparé de **gpiod.service** : une panne de l'écran n'empêche pas l'arrêt quand la batterie est vide.
 
 ## cyclosafe-firstboot.service
 

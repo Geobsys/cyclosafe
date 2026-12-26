@@ -1,5 +1,5 @@
 [Unit]
-Description=gpio daemon controlling screen and battery monitoring
+Description=cyclosafe battery monitoring
 # The logs are on the partition of the records, if there is one. Start even if it is damaged.
 WantsMountsFor=@CYCLOSAFE_RECORD@
 StartLimitIntervalSec=0
@@ -11,7 +11,6 @@ Restart=on-failure
 RestartSec=2
 EnvironmentFile=@ENV_FILE@
 ExecStart=/bin/bash -c "source $CYCLOSAFE_WORKSPACE/scripts/gpio.sh"
-# Leave some time to gpio.py to display the shutdown message
 TimeoutStopSec=3
 KillMode=control-group
 KillSignal=SIGTERM

@@ -58,7 +58,7 @@ for name in CYCLOSAFE_WORKSPACE CYCLOSAFE_RECORD; do
   fi
 done
 
-for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service; do
+for service in cyclosafed.service gpiod.service cyclosafe-encryptor.service cyclosafe-display.service; do
   if ! install_service "$service"; then
     error "Failed to install $service"
     exit 1
@@ -93,7 +93,7 @@ if ! sudo apt-get install -y fake-hwclock; then
   warning_or_fail "Failed to install fake-hwclock, records made without a GPS fix may be wrongly dated and out of order"
 fi
 
-services=(gpsd.service chrony.service gpiod.service cyclosafe-encryptor.service)
+services=(gpsd.service chrony.service gpiod.service cyclosafe-encryptor.service cyclosafe-display.service)
 
 if [ "$IMAGE_BUILD" = "1" ]; then
   # Without host keys, sshd does not start
@@ -134,7 +134,7 @@ if [ "$START_SERVICES" = "1" ]; then
   # Move the logs of this boot from the memory to the SD card
   sudo journalctl --flush
   sudo systemctl restart gpsd.service chrony.service cyclosafe-encryptor.service
-  sudo systemctl start gpiod.service
+  sudo systemctl start gpiod.service cyclosafe-display.service
   info "Services started"
   info "If gpiod or cyclosafed were already running, reboot to apply all the changes made to them"
 else

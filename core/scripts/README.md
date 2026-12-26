@@ -4,23 +4,31 @@ Contient les scripts destinés à tourner sur le raspberry.
 
 Les services systemd les cherchent dans **$CYCLOSAFE_WORKSPACE/scripts**.
 
+## display.py
+
+Seul script à écrire sur l'écran OLED 128x32 (SSD1306, I2C `0x3C`, via la librairie **luma.oled**). Lancé au démarrage par [**cyclosafe-display.service**](../setup/systemd/README.md#cyclosafe-displayservice).
+
+- `BAT` : pourcentage de batterie donné par la jauge, suivi de `LOW` s'il est inférieur à `LOW_BATTERY_PERCENT`, ou `--` si **gpio.py** ne donne plus de mesure
+- `SD` : taux d'occupation de la carte SD et espace libre, ou `FULL` si l'espace libre est inférieur à `LOW_STORAGE_TRESHOLD` (mesuré toutes les 30s, ne provoque pas l'arrêt du raspberry)
+- `REC` : `ON` si un processus `ros2 bag record` est en cours, `OFF` sinon
+- un point clignotant en haut à droite indique que le script tourne
+- lors d'un arrêt (bouton, batterie vide ou commande), un message est affiché jusqu'à la coupure de l'alimentation
+
+Pour afficher une information, un autre script l'écrit dans un fichier de ***/run***, lu chaque seconde :
+
+| Fichier | Écrit par |
+|---|---|
+| ***/run/cyclosafe-battery*** | **gpio.py** |
+
+Le bus et l'adresse de l'écran sont définis par **OLED_I2C_BUS=6** et **OLED_I2C_ADDRESS=0x3C**.
+
 ## gpio.py
 
-Script ayant plusieurs fonctions :
-
-- affichage sur l'écran OLED 128x32 (SSD1306, I2C `0x3C`, via la librairie **luma.oled**) :
-	- `BAT` : pourcentage de batterie donné par la jauge, suivi de `LOW` s'il est inférieur à `LOW_BATTERY_PERCENT`
-	- `SD` : taux d'occupation de la carte SD et espace libre, ou `FULL` si l'espace libre est inférieur à `LOW_STORAGE_TRESHOLD`
-	- `REC` : `ON` si un processus `ros2 bag record` est en cours, `OFF` sinon
-	- un point clignotant en haut à droite indique que le script tourne
-	- lors d'un arrêt (bouton, batterie vide ou commande), un message est affiché jusqu'à la coupure de l'alimentation
-- monitoring de la batterie : mesure la tension et l'état de charge toutes les 10s. Retourne 254 (-2) si la tension est inférieure à la tension minimale.
-- monitoring de l'espace de stockage restant (toutes les 30s) : un espace insuffisant est signalé sur l'écran mais ne provoque pas l'arrêt de raspberry
+Surveille la batterie : mesure la tension et l'état de charge toutes les 10s, et les transmet à [**display.py**](#displaypy). Retourne 254 (-2) si la tension est inférieure à la tension minimale.
 
 ### Valeurs par défaut (paramètrables dans gpio.py)
 
 - **GAUGE_I2C_BUS=6** : bus I2C de la jauge de batterie, activé dans [**config.txt**](../setup/README.md#configtxt)
-- **OLED_I2C_BUS=6** / **OLED_I2C_ADDRESS=0x3C** : bus et adresse I2C de l'écran
 - **BATTERY_SHUTDOWN=254** : valeur de retour (alias code d'erreur) pour une batterie faible (voltage trop faible). **NE PAS MODIFIER (à moins de corriger le script gpio.sh en conséquence)**
 - **NBR_CELLS=2** : nombre d'accus dans la batterie
 - **CHARGE_VOLTAGE=4.2** : tension de charge d'un accu, cette valeur * le nombre d'accus définit la tension maximale de la batterie (lorsqu'elle est à 100%)
