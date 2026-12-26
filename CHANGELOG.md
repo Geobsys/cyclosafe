@@ -13,6 +13,7 @@
   - readonly.sh: with an image, the system partition is read-only from the second boot. The records, the logs and the clock are kept on the partition of the records
   - setup_services.sh: the system logs are kept after a reboot (30MB at most)
   - setup_services.sh: installs `fake-hwclock`, to keep the records in order when there is no GPS fix
+- gauge_setup.py: configures and calibrates the battery gauge, once per board
 
 ### Modified
 
