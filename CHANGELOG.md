@@ -33,7 +33,7 @@
 - gpio.py, gpio.sh and gpiod.service, which only monitor the battery now, are renamed to battery.py, battery.sh and cyclosafe-battery.service. setup_services.sh removes the old service
 - the battery gauge and the screen use the I2C bus 6 (GPIO0 and GPIO1), as wired on the CM4 board, instead of 1
 - the camera (IMX477) is declared in config.txt, as it is not detected automatically on the CM4 board. On a device already installed, add the lines by hand
-- the shutdown button is handled by the kernel (`gpio-shutdown` overlay) instead of gpio.py, and must be held for 1s. On a device already installed, run install.sh and setup_services.sh again then reboot
+- the button is handled by the new cyclosafe-button.service instead of gpio.py, with the key events of the kernel (`gpio-shutdown` overlay): a press of 1s shuts down. If this service does not work, systemd-logind shuts down after 5s. On a device already installed, run install.sh and setup_services.sh again then reboot
 - cyclosafe.launch.py
   - the `log_level` argument was ignored, it now applies to every sensor without its own `log_level`
   - fails if the `config` file does not exist, instead of using the default one

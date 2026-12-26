@@ -84,6 +84,12 @@ Une clé ajoutée ne permet de lire que les enregistrements chiffrés après son
 
 Lance [**display.py**](../../scripts/README.md#displaypy), qui gère l'écran OLED. Il est séparé de **cyclosafe-battery.service** : une panne de l'écran n'empêche pas l'arrêt quand la batterie est vide.
 
+## cyclosafe-button.service
+
+Lance [**button.py**](../../scripts/README.md#buttonpy) : arrêt avec un appui de 1s. Il est séparé de **cyclosafe-battery.service** : une panne de l'écran ou de la jauge ne bloque pas le bouton.
+
+Si ce service ne fonctionne plus, un appui de 5s éteint quand même proprement le raspberry, avec **systemd-logind**. Cette durée n'est pas réglable. Configuration dans ***/etc/systemd/logind.conf.d/90-cyclosafe.conf*** (copie de [**cyclosafe-logind.conf**](cyclosafe-logind.conf)).
+
 ## cyclosafe-firstboot.service
 
 Installé uniquement dans une image SD (voir [**install.sh --image**](../README.md#préparer-une-image-sd--installsh---image)). Crée les clés SSH au premier démarrage, pour qu'elles soient différentes sur chaque carte. Ne fait rien si elles existent déjà.

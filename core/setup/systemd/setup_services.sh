@@ -58,7 +58,7 @@ for name in CYCLOSAFE_WORKSPACE CYCLOSAFE_RECORD; do
   fi
 done
 
-for service in cyclosafed.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-display.service; do
+for service in cyclosafed.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-button.service cyclosafe-display.service; do
   if ! install_service "$service"; then
     error "Failed to install $service"
     exit 1
@@ -81,6 +81,18 @@ info "Configuring hardware watchdog"
 sudo mkdir -p /etc/systemd/system.conf.d
 sudo cp "$parent_path/cyclosafe-watchdog.conf" /etc/systemd/system.conf.d/90-cyclosafe-watchdog.conf
 
+info "Configuring the button"
+
+if ! sudo apt-get install -y python3-evdev; then
+  error "Failed to install python3-evdev, needed by the button"
+  exit 1
+fi
+sudo mkdir -p /etc/systemd/logind.conf.d
+sudo cp "$parent_path/cyclosafe-logind.conf" /etc/systemd/logind.conf.d/90-cyclosafe.conf || exit 1
+# Older installations: the kernel ignored the presses shorter than 1s. Only once logind is
+# configured, otherwise a short press would shut down. Both are applied at the next boot.
+sudo sed -i '/^dtoverlay=gpio-shutdown,/s/debounce=1000/debounce=50/' /boot/firmware/config.txt || exit 1
+
 info "Configuring persistent system logs"
 
 sudo mkdir -p /etc/systemd/journald.conf.d
@@ -100,7 +112,7 @@ if ! sudo apt-get install -y fake-hwclock; then
   warning_or_fail "Failed to install fake-hwclock, records made without a GPS fix may be wrongly dated and out of order"
 fi
 
-services=(gpsd.service chrony.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-display.service)
+services=(gpsd.service chrony.service cyclosafe-battery.service cyclosafe-encryptor.service cyclosafe-button.service cyclosafe-display.service)
 
 if [ "$IMAGE_BUILD" = "1" ]; then
   # Without host keys, sshd does not start

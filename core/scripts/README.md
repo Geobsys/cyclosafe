@@ -123,6 +123,17 @@ Service ayant plusieurs fonctions :
 
 > **CYCLOSAFE_LOGS** : définit le répertoire où on_off.log est enregistré
 
+## button.py
+
+Gère le bouton. Lancé au démarrage par [**cyclosafe-button.service**](../setup/systemd/README.md#cyclosafe-buttonservice).
+
+| Appui | Effet |
+|---|---|
+| 1s | éteint proprement le raspberry |
+| 5s | arrêt de secours par **systemd-logind**, si ce script ne fonctionne pas |
+
+Le noyau transmet les appuis comme ceux d'une touche de clavier, voir `gpio-shutdown` dans [**config.txt**](../setup/README.md#configtxt).
+
 ## readonly.sh
 
 Rend la partition système accessible en lecture seule ou en écriture, à partir du redémarrage suivant : `sudo ./readonly.sh enable`, `disable` ou `status`. Lancé à chaque démarrage par [**cyclosafe-readonly.service**](../setup/systemd/README.md#cyclosafe-readonlyservice).

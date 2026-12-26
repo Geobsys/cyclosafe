@@ -146,7 +146,7 @@ S'ajoute au fichier de configuration ***/boot/firmware/config.txt*** (ce qui est
 
 > **dtoverlay=uartN** : active les interfaces uart utilisées par cyclosafe (voir [**le câblage**](#câblage-des-capteurs))
 
-> **dtoverlay=gpio-shutdown,gpio_pin=20,...** : bouton d'extinction, géré directement par le noyau. Un appui d'au moins 1s (`debounce=1000`, en ms) éteint proprement le raspberry. Les appuis plus courts sont ignorés, par exemple si on rappuie pendant le démarrage.
+> **dtoverlay=gpio-shutdown,gpio_pin=20,...** : bouton d'extinction. Le noyau transmet les appuis (`debounce=50` : filtre les rebonds, en ms) à [**button.py**](../scripts/README.md#buttonpy).
 
 > **camera_auto_detect=0** et **dtoverlay=imx477** : déclare la caméra (HQ Camera, IMX477), non détectée automatiquement sur la carte CM4. Pour un autre capteur, remplacer `imx477` (`imx708`, `imx219`, `ov5647`, ...) et adapter la résolution dans [**config.py**](../src/cyclosafe/launch/config.py). Sur un raspberry déjà installé, ces lignes sont à ajouter à la main dans ***/boot/firmware/config.txt***.
 

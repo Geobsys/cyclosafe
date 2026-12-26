@@ -1,0 +1,14 @@
+[Unit]
+Description=cyclosafe button
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Restart=always
+RestartSec=2
+EnvironmentFile=@ENV_FILE@
+ExecStart=/bin/bash -c "exec python3 $CYCLOSAFE_WORKSPACE/scripts/button.py"
+
+[Install]
+WantedBy=multi-user.target
